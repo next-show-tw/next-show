@@ -2,9 +2,10 @@ name: 更新場次並放上網站
 
 on:
   schedule: # GitHub 用世界標準時間，台灣要加 8 小時
-    - cron: '40 21 * * *' # 每天 05:40，全部日期重讀一次
-    - cron: '20 12 * * *' # 每天 20:20，補明天和新公布的日期
-    - cron: '50 10 * * 3' # 每週三 18:50，影城剛公布下一週
+    - cron: '37 21 * * *' # 每天 05:37，全部日期重讀一次
+    - cron: '11 23 * * *' # 每天 07:11，備用：清晨那次沒跑到才讀
+    - cron: '17 12 * * *' # 每天 20:17，補明天和新公布的日期
+    - cron: '47 10 * * 3' # 每週三 18:47，影城剛公布下一週
   workflow_dispatch: # 想馬上更新時，自己按「Run workflow」
   push:
     branches: [main]
@@ -31,9 +32,13 @@ jobs:
 
       - name: 讀最新的場次
         run: |
+          git pull -q --ff-only || true # 排隊排到的時候，先拿最新的
+          hours() { python3 -c "import json, datetime as d; print(int((d.datetime.now(d.timezone(d.timedelta(hours=8))).replace(tzinfo=None) - d.datetime.fromisoformat(json.load(open('site/data.json'))['updated'])).total_seconds() // 3600))"; }
           if [ "${{ github.event_name }}" = push ] && [ -f site/data.json ]; then
             echo '只是改網站，場次沿用現有的。'
-          elif [ "${{ github.event.schedule }}" = '20 12 * * *' ]; then
+          elif [ "${{ github.event.schedule }}" = '11 23 * * *' ] && [ "$(hours)" -lt 6 ]; then
+            echo '清晨已經更新過，備用的這次不用再讀。'
+          elif [ "${{ github.event.schedule }}" = '17 12 * * *' ]; then
             python3 scripts/update.py
           else
             python3 scripts/update.py --full
