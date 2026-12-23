@@ -223,9 +223,12 @@ def main(full):
         sys.exit(f'只找到 {len(th)} 家戲院，網頁可能改版了，這次不更新。')
 
     # 2. 每家戲院今天的頁面，順便知道它排到哪一天
-    pages, new, jobs, lost = 0, {}, [], []
+    pages, new, jobs, lost, blank = 0, {}, [], [], []
     def take(tid, body, want=None):
         s = read_schedule(body, tid) if body else None
+        if body and not s and not want:
+            blank.append(th[tid]['name'])
+            return dict(day='9999', more=[], geo=None)
         if not s or (want and s['day'] != want):
             lost.append(f"{th[tid]['name']}{' ' + want[5:] if want else ''}")
             if want and (want, tid) in old:
@@ -254,8 +257,8 @@ def main(full):
             else:
                 new[d, tid] = old[d, tid]
     pages += len(areas) + len(ids)
-    if len(lost) > len(ids) * .3:
-        sys.exit(f'{len(ids)} 家戲院有 {len(lost)} 家讀不到，網頁可能改版了，這次不更新。')
+    if len(lost) + len(blank) > len(ids) * .3:
+        sys.exit(f'{len(ids)} 家戲院有 {len(lost) + len(blank)} 家讀不到，網頁可能改版了，這次不更新。')
 
     # 3. 其他日期
     for (tid, d), body in zip(jobs, many([f"/showtime/{t}/{th[t]['area']}/{d.replace('-', '')}/" for t, d in jobs])):
@@ -330,7 +333,7 @@ def main(full):
     OUT.write_text(f'{{"updated":"{NOW:%Y-%m-%dT%H:%M}","days":{json.dumps(days)},"films":[\n{dump(films)}\n],"cinemas":[\n{dump(cinemas)}\n],"shows":[\n{dump(lines)}\n]}}\n', 'utf-8')
 
     # 7. 這次的結果
-    report = [f'## 場次更新 {NOW:%m/%d %H:%M}', '', f'讀了 {pages} 頁，{len(cinemas)} 家戲院、{len(films)} 部片。', '', *([f"沒讀到、沿用上次資料的：{'、'.join(lost[:20])}", ''] if lost else []), '| 日期 | 戲院 | 場次 |', '|---|---|---|']
+    report = [f'## 場次更新 {NOW:%m/%d %H:%M}', '', f'讀了 {pages} 頁，{len(cinemas)} 家戲院、{len(films)} 部片。', '', *([f"沒讀到、沿用上次資料的：{'、'.join(lost[:20])}", ''] if lost else []), *([f"這幾天沒有場次的：{'、'.join(blank)}", ''] if blank else []), '| 日期 | 戲院 | 場次 |', '|---|---|---|']
     report += [f"| {d} | {len({k[1] for k in new if k[0] == d})} | {total(new, d):,} |" for d in days]
     print('\n'.join(report))
     if os.environ.get('GITHUB_STEP_SUMMARY'):
