@@ -57,7 +57,13 @@ def get(path):
 
 def many(paths):
     with cf.ThreadPoolExecutor(2) as pool:
-        return list(pool.map(get, paths))
+        out = list(pool.map(get, paths))
+    again = [i for i, b in enumerate(out) if b is None]
+    if again and len(again) <= max(5, len(paths) * .2):          # 少數幾頁沒讀到，休息一下再試一次
+        time.sleep(20 if PAUSE else 0)
+        for i in again:
+            out[i] = get(paths[i])
+    return out
 
 
 # ---------- 讀網頁 ----------
@@ -112,7 +118,8 @@ def read_schedule(body, tid):
 def split_title(s):
     """「沙丘：第三部 Dune: Part Three」拆成中文片名和英文片名"""
     s = re.sub(r'\s*@movies.*$', '', s).strip()
-    m = re.match(r'(.*?[^\x00-\x7f].*?)\s+([^\u3040-\u30ff\u3400-\u9fff\uff01-\uff60]*[A-Za-z]{2}[^\u3040-\u30ff\u3400-\u9fff\uff01-\uff60]*)$', s)
+    han = r'\u3040-\u30ff\u3400-\u9fff'
+    m = re.match(rf'(.*?[{han}].*?)\s+((?=[^{han}]*[A-Za-z]{{2}})[A-Za-z0-9"\'“‘(\[#¡¿][^{han}]*)$', s)
     return (m[1].strip(), m[2].strip()) if m else (s, '')
 
 
@@ -122,7 +129,7 @@ VERSIONS = [(re.compile(p, re.I), n) for p, n in [
     (r'ULTRA 4DX版?', 'ULTRA 4DX'), (r'4DX版?', '4DX'), (r'MX4D版?', 'MX4D'), (r'SCREENX版?', 'ScreenX'), (r'Dolby Cinema( INFINIT\w*)?版?', 'Dolby Cinema'), (r'IMAX版?', 'IMAX'),
     (r'杜比ATMOS廳|ATMOS版?', 'Atmos'), (r'DVA版?', 'Dolby Vision'), (r'DTS版?', 'DTS:X'), (r'(LG )?LED版?', 'LED'), (r'TITAN廳?', 'TITAN'), (r'MUCROWN廳?', 'MUCROWN'), (r'Gold Class', 'Gold Class'),
     (r'LUXE', 'LUXE'), (r'REMMI', 'REMMI'), (r'寬巨幕版?', '寬巨幕'), (r'3D數位版|3D版?', '3D'), (r'INFINITY( VISION)?版?|\bIV版?', 'Infinity Vision'), (r'國語版|中文版?', '國語'), (r'台語版', '台語'),
-    (r'日[文語]版?', '日語'), (r'英[文語]版?', '英語'), (r'韓[文語]版?', '韓語'), (r'粵語版?', '粵語'), (r'4?K(數位修復|全新修復|修復)版?', '4K 修復'), (r'沙發版?', '沙發廳'), (r'QA場?', 'QA 場')]]
+    (r'日[文語]版?', '日語'), (r'英[文語]版?', '英語'), (r'韓[文語]版?', '韓語'), (r'粵語版?', '粵語'), (r'4?K(數位修復|全新修復|修復)版?', '4K 修復'), (r'沙發版?', '沙發廳'), (r'QA場?', 'QA 場'), (r'彩蛋版?', '彩蛋版')]]
 
 
 def version(raw):
@@ -216,12 +223,11 @@ def main(full):
         sys.exit(f'只找到 {len(th)} 家戲院，網頁可能改版了，這次不更新。')
 
     # 2. 每家戲院今天的頁面，順便知道它排到哪一天
-    pages, new, jobs, lost = 0, {}, [], 0
+    pages, new, jobs, lost = 0, {}, [], []
     def take(tid, body, want=None):
-        nonlocal lost
         s = read_schedule(body, tid) if body else None
         if not s or (want and s['day'] != want):
-            lost += 1
+            lost.append(f"{th[tid]['name']}{' ' + want[5:] if want else ''}")
             if want and (want, tid) in old:
                 new[want, tid] = old[want, tid]
             return None
@@ -248,8 +254,8 @@ def main(full):
             else:
                 new[d, tid] = old[d, tid]
     pages += len(areas) + len(ids)
-    if lost > len(ids) * .3:
-        sys.exit(f'{len(ids)} 家戲院有 {lost} 家讀不到，網頁可能改版了，這次不更新。')
+    if len(lost) > len(ids) * .3:
+        sys.exit(f'{len(ids)} 家戲院有 {len(lost)} 家讀不到，網頁可能改版了，這次不更新。')
 
     # 3. 其他日期
     for (tid, d), body in zip(jobs, many([f"/showtime/{t}/{th[t]['area']}/{d.replace('-', '')}/" for t, d in jobs])):
@@ -274,8 +280,9 @@ def main(full):
     todo = sorted(used - set(cache))
     for fid, body in zip(todo, many([f'/movie/{f}/' for f in todo])):
         t = re.search(r'<title>([^<]*)</title>', body or '')
-        if t and text(t[1]):
-            cache[fid] = split_title(text(t[1]))
+        t = re.sub(r'\s*@movies.*$', '', text(t[1])) if t else ''
+        if t:
+            cache[fid] = t
     pages += len(todo)
     FILMS.write_text(json.dumps({k: cache[k] for k in sorted(cache)}, ensure_ascii=False, indent=0) + '\n', 'utf-8')
 
@@ -289,7 +296,7 @@ def main(full):
     films = []
     for fid in sorted(used, key=lambda f: (-len(count[f]), f)):
         seen, mins = names.get(fid, [[], 0])
-        main_, en = cache.get(fid) or ((seen or [''])[0], '')
+        main_, en = split_title(cache.get(fid) or (seen or [''])[0])
         before = old_f.get(fid, [fid, '', [], '', 0, ''])
         title = main_ or before[1]
         nick = [x for x in dict.fromkeys([*seen, *before[2], *KNOWN['alias'].get(title, []), KNOWN['english'].get(title, '')]) if x and x not in (title, en)]
@@ -323,7 +330,7 @@ def main(full):
     OUT.write_text(f'{{"updated":"{NOW:%Y-%m-%dT%H:%M}","days":{json.dumps(days)},"films":[\n{dump(films)}\n],"cinemas":[\n{dump(cinemas)}\n],"shows":[\n{dump(lines)}\n]}}\n', 'utf-8')
 
     # 7. 這次的結果
-    report = [f'## 場次更新 {NOW:%m/%d %H:%M}', '', f'讀了 {pages} 頁，{lost} 頁沒讀到。{len(cinemas)} 家戲院、{len(films)} 部片。', '', '| 日期 | 戲院 | 場次 |', '|---|---|---|']
+    report = [f'## 場次更新 {NOW:%m/%d %H:%M}', '', f'讀了 {pages} 頁，{len(cinemas)} 家戲院、{len(films)} 部片。', '', *([f"沒讀到、沿用上次資料的：{'、'.join(lost[:20])}", ''] if lost else []), '| 日期 | 戲院 | 場次 |', '|---|---|---|']
     report += [f"| {d} | {len({k[1] for k in new if k[0] == d})} | {total(new, d):,} |" for d in days]
     print('\n'.join(report))
     if os.environ.get('GITHUB_STEP_SUMMARY'):
