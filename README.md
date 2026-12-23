@@ -2,7 +2,7 @@
 
 打片名，看它在全台戲院的場次，再依你的位置和時間挑。
 
-**網站：<https://obrynpinhan.github.io/next-show/>**
+**網站：<https://next-show-tw.github.io/next-show/>**
 
 南臺科技大學「使用者介面設計」期末作業。
 

@@ -26,7 +26,7 @@ OUT, FILMS = ROOT / 'site/data.json', ROOT / 'scripts/films.json'
 KNOWN = json.loads((ROOT / 'scripts/known.json').read_text('utf-8'))
 MAP = json.loads((ROOT / 'site/map.json').read_text('utf-8'))
 SOURCE = os.environ.get('SOURCE', 'https://www.atmovies.com.tw').rstrip('/')
-AGENT = f"next-show/1.0 (student project; +https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'obrynpinhan/next-show')})"
+AGENT = f"next-show/1.0 (student project; +https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'next-show-tw/next-show')})"
 PAUSE = float(os.environ.get('PAUSE', '0.3'))
 NOW = dt.datetime.fromisoformat(os.environ['NOW']) if os.environ.get('NOW') else dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).replace(tzinfo=None)
 
