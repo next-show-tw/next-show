@@ -28,6 +28,7 @@ const inOrder = (q, k) => { let i = 0; for (const c of k) if (c === q[i]) i++; r
 /* 從那天 0 點算起，現在是第幾分鐘（台灣固定 UTC+8）。日期過了就當成示範，不擋場次 */
 const since = i => Math.floor((Date.now() + 288e5 - Date.UTC(...DAYS[i].d)) / 6e4);
 const nowMin = i => { const m = since(i); return m >= 0 && m < D1 ? m : null; };
+const atSpot = c => dist(c) !== null && dist(c) < .05;   // 地點就是這家戲院
 const brief = c => C[c].n.replace(/(?<=.{4})影城$/, '');        // 場次圖的排名：台南南紡威秀影城 → 台南南紡威秀
 const dayName = i => `${DAYS[i].n}（${DAYS[i].w}）`;
 const relDay = i => { const m = since(i); return m >= 0 && m < 1440 ? '今天' : m < 0 && m >= -1440 ? '明天' : ''; };
@@ -87,7 +88,7 @@ const scooter = (x, y, k, c, d = '#23303c') => `<g transform="translate(${x} ${y
 const homeArt = () => R(0, 0, 298, 82, '#f0a83c') + R(0, 0, 298, 34, '#f4c25a') + E(228, 40, 27, 27, '#fff0c2') + R(0, 50, 298, 32, '#1f7f86') + P('M0 56q18-8 37 0t37 0 37 0 37 0 37 0 37 0 37 0 39 0v6H0z', '#2d9aa0') + R(0, 70, 298, 12, '#7b4a34')
   + scooter(196, 37, .98, '#c3202c') + P('M209 51q0-13 9-14t8 9l5 6 -3 3-9-5v10l8 2v9h-6v-6l-10-3q-3-3-2-11z', '#0b2540') + E(220, 30, 6, 6.5, '#0b2540') + P('M197 52q-1-14 8-15t8 9l1 15h-15z', '#8c1420') + E(207, 30, 6, 6.5, '#3a1a12')
   + ['#c3202c', '#ffffff'].map((c, i) => `<text x="${16 - i * 4}" y="${65 - i * 3.5}" font-size="58" font-family="LXGW Marker Gothic,Noto Sans TC,sans-serif" fill="var(--o,${c})">下一場</text>`).join('');
-const setBoard = f => { $('#paint').innerHTML = R(520, 190, 310, 94, '#6b3a26') + `<svg x="526" y="196" width="298" height="82" viewBox="0 0 298 82">${f ? boardArt(f, 298, 82) : homeArt()}</svg>`; };
+const setBoard = f => { $('#paint').innerHTML = R(520, 190, 310, 94, '#6b3a26') + (f && innerWidth <= 480 ? R(526, 196, 298, 82, '#0b2540') : `<svg x="526" y="196" width="298" height="82" viewBox="0 0 298 82">${f ? boardArt(f, 298, 82) : homeArt()}</svg>`); };
 
 /* ---------- 街景：先畫白天，再蓋夜色，最後點燈 ---------- */
 const SKY = [[480, '#6fbbe6', '#b9e0f0', '#fdebc8'], [660, '#2b93dc', '#76c2ec', '#cfebf7'], [870, '#3598d8', '#86c9ea', '#f6ecc9'], [975, '#5fa6d4', '#b9cfc9', '#ffcf82'],
@@ -151,7 +152,7 @@ const drawScene = () => {
     <rect x="862" y="168" width="32" height="112" rx="5" fill="#c3202c"/><rect x="865" y="171" width="26" height="106" rx="3" fill="none" stroke="#ffcc1a" stroke-width="2"/>${[...'大戲院'].map((c, i) => `<text x="878" y="${199 + i * 31}" text-anchor="middle" font-size="22" font-family="LXGW Marker Gothic,Noto Sans TC,sans-serif" fill="#fff">${c}</text>`).join('')}`;
   setBoard(null);
 };
-const fitScene = () => $('#scene').setAttribute('viewBox', innerWidth > 480 ? '0 0 1200 400' : fm < 0 ? '478 -126 424 526' : '478 -40 424 440');
+const fitScene = () => $('#scene').setAttribute('viewBox', innerWidth > 480 ? '0 0 1200 400' : fm < 0 ? '478 -126 424 526' : '478 90 424 310');
 const paintSky = t => {
   const hero = $('#hero'), [a, b, c] = skyAt(t), night = clamp((t - 985) / 150, 0, 1), L = lights(t);
   hero.style.setProperty('--k1', a); hero.style.setProperty('--k2', b); hero.style.setProperty('--k3', c); hero.style.setProperty('--far', mix('#bdd2de', '#33507c', night));
@@ -171,8 +172,8 @@ const films = q => F.map(f => [score(q, f.k), f]).filter(a => a[0]).sort((a, b) 
 const findFilm = v => {
   const q = norm(v); if (!q) return F.slice(0, 6);
   const hit = films(q).map(a => a[1]); if (hit.length) return hit;
-  for (let i = q.length - 1; i > 0; i--) for (const [a, b] of [[q.slice(0, i), q.slice(i)], [q.slice(q.length - i), q.slice(0, q.length - i)]]) {   // 前後拆開：一半是片名，一半是地點
-    const f = films(a).filter(x => x[0] >= 40), p = b.length > 1 && findPlace(b).find(x => score(b, x.k) >= 80);
+  for (const min of [80, 58]) for (let i = q.length - 1; i > 0; i--) for (const [a, b] of [[q.slice(0, i), q.slice(i)], [q.slice(q.length - i), q.slice(0, q.length - i)]]) {   // 前後拆開：一半是片名，一半是地點
+    const f = films(a).filter(x => x[0] >= 40), p = b.length > 1 && findPlace(b).find(x => rank(b, x) >= min);
     if (f.length && p) return f.slice(0, 3).map(x => ({ ...x[1], place: p }));
   }
   return [];
@@ -181,7 +182,13 @@ const guessFilm = v => { // 打錯字時找最像的：中文看有幾個字一�
   const q = norm(v), en = /^[a-z0-9]+$/.test(q), g = [...new Set(en ? [...q].slice(1).map((c, i) => q[i] + c) : q)], near = k => { const n = g.filter(c => k.includes(c)).length; return n > 1 && n / g.length >= (en ? .6 : .5) ? n / g.length : 0; };
   return F.map(f => [Math.max(...f.k.map(near)), f]).filter(a => a[0]).sort((a, b) => b[0] - a[0] || b[1].n - a[1].n).slice(0, 3).map(a => a[1]);
 };
-const findPlace = v => { const q = norm(v); return q ? PLACES.map(p => [score(q, p.k) + (p.kind === '縣市' ? 3 : p.kind === '行政區' ? 2 : 0), p]).filter(a => a[0] >= 58).sort((a, b) => b[0] - a[0] || b[1].w - a[1].w).slice(0, 8).map(a => a[1]) : []; };
+const rank = (q, p) => { // 影城常叫簡稱：「板橋威秀」「長春國賓」拆成兩段，兩段都在名字裡就算
+  const s = score(q, p.k); if (p.kind === '縣市' || p.kind === '行政區') return s >= 80 ? s : 0;   // 要從頭對起，「義大」才不會變成嘉義大林
+  if (s >= 58 || p.kind !== '影城') return s;
+  for (let i = 2; i <= q.length - 2; i++) if (p.k.some(k => k.includes(q.slice(0, i)) && k.includes(q.slice(i)))) return 59;
+  return s;
+};
+const findPlace = v => { const q = norm(v); return q ? PLACES.map(p => [rank(q, p) + (p.kind === '縣市' ? 3 : p.kind === '行政區' ? 2 : 0), p]).filter(a => a[0] >= 58).sort((a, b) => b[0] - a[0] || b[1].w - a[1].w).slice(0, 8).map(a => a[1]) : []; };
 const combo = (input, box, find, draw, pick, empty) => {
   let list = [], at = -1;
   const mark = i => { at = i; [...box.children].forEach((e, j) => e.setAttribute('aria-selected', j === i)); input.setAttribute('aria-activedescendant', i < 0 ? '' : box.id + i); box.children[i]?.scrollIntoView({ block: 'nearest' }); };
@@ -368,14 +375,14 @@ const drawPicks = () => {
   const add = (x, why) => { const o = out.find(p => p.x === x); o ? o.why.push(why) : out.push({ x, why: [why] }); };
   const soon = now ? '最快開演' : `最接近 ${fmt(t)}`, plus = x => x.v.find(v => PREMIUM.includes(v));
   if (l.la != null) {
-    const by = [...new Set(xs.map(x => x.c))].sort((a, b) => dist(a) - dist(b)), first = nearest(xs.filter(x => x.c === by[0])); add(first, '離你最近');
+    const by = [...new Set(xs.map(x => x.c))].sort((a, b) => dist(a) - dist(b)), first = nearest(xs.filter(x => x.c === by[0])); add(first, atSpot(by[0]) ? '你選的戲院' : '離你最近');
     const lim = Math.max(8, dist(by[0]) + 6), mine = xs.filter(x => dist(x.c) <= lim).sort((a, b) => off(a.s) - off(b.s) || dist(a.c) - dist(b.c));
     if (off(mine[0].s) === off(first.s)) { if (now || off(first.s) <= 60) add(first, soon); } else if (off(first.s) - off(mine[0].s) >= 10) add(mine[0], soon);   // 只差幾分鐘就不值得跑遠
   } else add(nearest(xs), soon);
   const sp = xs.filter(x => plus(x) && (dist(x.c) ?? 0) <= 45);
   if (sp.length && !out.some(o => plus(o.x))) { const c = l.la == null ? null : sp.reduce((a, b) => dist(b.c) < dist(a.c) ? b : a).c, x = nearest(c === null ? sp : sp.filter(y => y.c === c)); add(x, c === null ? plus(x) + ' 場次' : '最近的 ' + plus(x)); }
   box._best = new Set(out.map(o => o.x.id)); box._top = out[0].x;
-  box.innerHTML = `<h2>推薦這${'一兩三'[out.length - 1]}場</h2>${n !== null ? '<p>來不及到的先跳過，路上抓 1 公里 3 分鐘。</p>' : ''}<div class="pk">${out.map(({ x, why }) => `<button type="button" class="tk" data-go="${esc(x.id)}"><span class="sb"><b>${fmt(x.s)}</b><i>${x.e ? fmt(x.e) + ' 散場' : '片長未公布'}</i></span><span class="tx"><b>${why.join('，也')}</b><strong>${esc(brief(x.c))}</strong><span>${[dist(x.c) == null ? C[x.c].tw : km(dist(x.c)) + ' 公里', ...x.v.slice(0, 2)].join('，')}</span></span></button>`).join('')}</div>`;
+  box.innerHTML = `<h2>推薦這${'一兩三'[out.length - 1]}場</h2>${n !== null ? '<p>來不及到的先跳過，路上抓 1 公里 3 分鐘。</p>' : ''}<div class="pk">${out.map(({ x, why }) => `<button type="button" class="tk" data-go="${esc(x.id)}"><span class="sb"><b>${fmt(x.s)}</b><i>${x.e ? fmt(x.e) + ' 散場' : '片長未公布'}</i></span><span class="tx"><b>${why.join('，也')}</b><strong>${esc(brief(x.c))}</strong><span>${[dist(x.c) == null || atSpot(x.c) ? C[x.c].tw : km(dist(x.c)) + ' 公里', ...x.v.slice(0, 2)].join('，')}</span></span></button>`).join('')}</div>`;
 };
 
 /* ---------- 場次圖：前排是近的戲院，左右是時間 ---------- */
@@ -399,7 +406,7 @@ const drawHall = keep => {
   for (const c of vis) { const n = {}; for (const x of groups.get(c)) { const h = Math.floor(x.s / 60); n[h] = (n[h] || 0) + 1; } for (const h in n) hours[h] = Math.max(hours[h] || 0, n[h]); }
   const hs = Object.keys(hours).map(Number).sort((a, b) => a - b), th = Math.floor(t / 60), one = innerWidth <= 900, w = h => Math.min(2, hours[h]) * 59 + 8;
   const vs = new Set(all.filter(x => !l || near || C[x.c].c === l.c).flatMap(x => x.v.length ? x.v : ['一般'])); if (st.ver) vs.add(st.ver);
-  const rank = v => (VERS.indexOf(v) + 99) % 99, sel = vs.size > 1 ? `<select id="ver" aria-label="版本" class="${st.ver ? 'set' : ''}"><option value="">所有版本</option>${[...vs].sort((a, b) => rank(a) - rank(b)).map(v => `<option${v === st.ver ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>` : '';
+  const rank = v => (VERS.indexOf(v) + 99) % 99, sel = vs.size > 1 ? `<select id="ver" aria-label="版本" class="${st.ver ? 'set' : ''}"><option value="">所有版本</option>${[...vs].sort((a, b) => rank(a) - rank(b)).map(v => `<option value="${esc(v)}"${v === st.ver ? ' selected' : ''}>${esc(v)}${about(v)?.[0] ? `（${about(v)[0]}）` : ''}</option>`).join('')}</select>` : '';
   const old = box.querySelector('.hs')?.scrollLeft, cols = (one ? '' : '196px ') + hs.map(h => w(h) + 'px').join(' '), names = a => esc(a.slice(0, 3).map(i => C[i].n).join('、')) + (a.length > 3 ? `等 ${a.length} 家` : '');
   const miss = !l || !LATE[st.d].length ? [] : LATE[st.d].filter(i => near ? dist(i) <= Math.max(12, vis.length && st.sort === 'd' ? Math.min(40, dist(vis.at(-1))) : 0) : C[i].c === l.c);
   const here = x => !l || (near ? dist(x.c) <= 12 : C[x.c].c === l.c), left = i => { const n = nowMin(i); return S[fm][i].filter(x => here(x) && verOk(x, st.ver) && (n === null || x.s >= n)); };
@@ -413,7 +420,7 @@ const drawHall = keep => {
     <div class="hc">${vis.length ? `<div class="seg" id="sort" role="group" aria-label="排序方式"><button type="button" data-v="d" aria-pressed="${st.sort === 'd'}">${near ? '近的先' : l ? '場次多的先' : '從北到南'}</button><button type="button" data-v="t" aria-pressed="${st.sort === 't'}">時間剛好的先</button></div>` : ''}${sel}</div>
     ${vis.length ? `<div class="scr">銀幕</div><div class="hs" tabindex="0" role="region" aria-label="場次圖，可以左右捲動" style="--gc:${cols}">
       <div class="rw hd">${one ? '' : '<div class="lb"></div>'}${hs.map(h => `<div class="hh${h === th ? ' t' : ''}">${h % 24} 時</div>`).join('')}</div>
-      ${vis.map((c, i) => `<div class="rw" data-c="${c}"><div class="lb"><u>${letter(i)}</u><b>${esc(brief(c))}</b><i>${near ? km(dist(c)) + ' 公里' : (l ? '' : C[c].c + ' ') + C[c].tw}</i></div>${hs.map(h => `<div class="ce${h === th ? ' t' : ''}">${groups.get(c).filter(x => Math.floor(x.s / 60) === h).map(x => seatHTML(x, t, $('#picks')._best)).join('')}</div>`).join('')}</div>`).join('')}</div>` : `<div class="nil"><h2>${over.length ? `${esc(l.n)}今天的${st.ver ? esc(st.ver) : ''}場次都開演了` : st.ver ? `${l ? esc(l.n) : ''}沒有${esc(st.ver)}場次` : miss.length ? `${esc(l.n)}還查不到 ${D.n} 的場次` : `${esc(l.n)} ${D.n} 沒有戲院演這部片`}</h2>${next >= 0 ? `<button type="button" class="btn" data-day="${next}">看 ${dayName(next)}</button>` : ''}${st.ver ? '<button type="button" class="btn" data-allver>看所有版本</button>' : ''}<button type="button" class="btn" data-noloc>看全台</button></div>`}
+      ${vis.map((c, i) => `<div class="rw" data-c="${c}"><div class="lb"><u>${letter(i)}</u><b>${esc(brief(c))}</b><i>${near ? atSpot(c) ? '你選的' : km(dist(c)) + ' 公里' : (l ? '' : C[c].c + ' ') + C[c].tw}</i></div>${hs.map(h => `<div class="ce${h === th ? ' t' : ''}">${groups.get(c).filter(x => Math.floor(x.s / 60) === h).map(x => seatHTML(x, t, $('#picks')._best)).join('')}</div>`).join('')}</div>`).join('')}</div>` : `<div class="nil"><h2>${over.length ? `${esc(l.n)}今天的${st.ver ? esc(st.ver) : ''}場次都開演了` : st.ver ? `${l ? esc(l.n) : ''}沒有${esc(st.ver)}場次` : miss.length ? `${esc(l.n)}還查不到 ${D.n} 的場次` : `${esc(l.n)} ${D.n} 沒有戲院演這部片`}</h2>${next >= 0 ? `<button type="button" class="btn" data-day="${next}">看 ${dayName(next)}</button>` : ''}${st.ver ? '<button type="button" class="btn" data-allver>看所有版本</button>' : ''}<button type="button" class="btn" data-noloc>看全台</button></div>`}
     ${order.length > shown ? `<button type="button" class="btn more" data-more>再往後 ${Math.min(8, order.length - shown)} 排${near && st.sort === 'd' && dist(order[shown]) > reach ? `，${km(dist(order[shown]))} 公里以外` : ''}</button>` : ''}
     ${top ? '' : gone}${miss.length ? `<p class="gap">${near ? '附近的' : ''}${names(miss)}還沒公布 ${D.n} 的場次。</p>` : ''}<p class="gap">${partly ? `${D.n} 目前有 ${C.length - LATE[st.d].length} 家戲院公布場次，其他還沒排出來，晚點再看。` : ''}場次更新：${freshness()[0]}，整理自開眼電影網。</p>`;
   const sc = box.querySelector('.hs'); if (!sc) return;
@@ -421,48 +428,99 @@ const drawHall = keep => {
 };
 
 /* ---------- 更新畫面 ---------- */
+const place = () => { const phone = innerWidth <= 700, cut = $('.cut'); if (phone !== !!cut.closest('#res')) phone ? $('#picks').after(cut) : $('#film').prepend(cut); };
 const drawHero = () => { // 換片時才重畫
   const f = F[fm], q = $('#q');
   document.body.classList.toggle('home', !f); $('#home').hidden = !!f; $('#film').hidden = !f; $('#tips').hidden = !!f; $('#meta').hidden = true;
   $('#h1').textContent = f ? f.t : '想看哪部電影？'; $('#h1').className = f ? 'sr' : '';
-  q.value = f ? f.t : ''; q.dataset.now = q.value; setBoard(f || null); fitScene();
+  q.value = f ? f.t : ''; q.dataset.now = q.value; setBoard(f || null); fitScene(); place();
   if (!f) { drawHome(); paintSky(1080); $('#board').textContent = `全台 ${C.length} 家戲院的場次`; return; }
   $('#meta').textContent = [f.r, f.m ? '片長 ' + dur(f.m) : ''].filter(Boolean).join('，'); $('#meta').hidden = !$('#meta').textContent;
 };
 const drawBoard = () => {
   const xs = pool(''), near = st.loc?.la != null && $('#picks')._top;
-  $('#board').textContent = near ? `最近 ${km(dist(near.c))} 公里，${fmt(near.s)} 開演` : xs.length ? `${nowMin(st.d) !== null ? '還有' : dayName(st.d)} ${xs.length} 場，${new Set(xs.map(x => x.c)).size} 家戲院` : `${DAYS[st.d].n} 沒有場次`;
+  $('#board').textContent = near ? (atSpot(near.c) ? `下一場 ${fmt(near.s)} 開演` : `最近 ${km(dist(near.c))} 公里，${fmt(near.s)} 開演`) : xs.length ? `${nowMin(st.d) !== null ? '還有' : dayName(st.d)} ${xs.length} 場，${new Set(xs.map(x => x.c)).size} 家戲院` : `${DAYS[st.d].n} 沒有場次`;
 };
 const update = quick => { if (fm < 0) return; drawLoc(); drawPicks(); drawHall(); drawBand(); drawTime(); markMap(quick); drawBoard(); };
 const retime = () => { drawTime(); drawPicks(); drawHall(); drawBoard(); if (st.sort === 't' && st.loc) markMap(true); };
 
 /* ---------- 單場、比較、訊息 ---------- */
 const dlg = $('#dlg');
+/* 版本和影廳是什麼：前面是選單裡的短說明，後面是點開場次時的說明 */
+const ABOUT = {
+  '3D': ['要戴眼鏡', '要戴 3D 眼鏡。'],
+  'IMAX': ['大銀幕', '銀幕、放映和音響整套設計的大廳，看起來更包覆。部分電影的畫面還會比一般廳更高。'],
+  'Dolby Cinema': ['對比強、音效好', '杜比的高規格廳。暗的地方更黑，聲音會從四面八方來。'],
+  'Dolby Vision': ['對比和色彩好', '明暗和顏色更分明，暗處的細節比較看得到。'],
+  'ScreenX': ['左右牆也有畫面', '有些橋段會延伸到左右兩面牆，視野大約 270 度。'],
+  '4DX': ['椅子會動', '椅子會跟著劇情動，還有風、水霧和氣味，怕晃的人要考慮。'],
+  'ULTRA 4DX': ['椅子會動、三面銀幕', '4DX 再加上左右牆面的畫面。椅子會動，也有風、水和氣味，怕晃的人要考慮。'],
+  'MX4D': ['椅子會動', '椅子和扶手會跟著劇情動，怕晃的人要考慮。'],
+  'LED': ['螢幕自己發光', '整面 LED 螢幕自己發光，不用投影機，黑的地方更黑。'],
+  'TITAN': ['威秀的巨幕廳', '威秀自己的巨幕廳，銀幕特別大。'],
+  'Atmos': ['音效好', '杜比全景聲。聲音不只前後左右，也會從上方傳來。'],
+  'DTS:X': ['音效好', '立體環繞音效，聽得出聲音從哪個方向來。'],
+  'MUCROWN': ['威秀的頂級廳', '威秀最高級的廳。座位少、兩兩一組，可以躺、可以點餐，票價比一般廳高。'],
+  'REMMI': ['椅子好坐', '大巨蛋秀泰的特色廳，座位是芬蘭設計師的人體工學椅。'],
+  'LUXE': ['大銀幕', '大銀幕的高規格廳，椅子不會動。'],
+  'Gold Class': ['躺椅、可點餐', '威秀的沙發躺椅廳，可以點餐。票價比一般廳高，通常已經含餐飲抵用金。'],
+  '沙發廳': ['沙發座位', '座位是沙發。'],
+  '寬巨幕': ['銀幕特別寬', '銀幕比一般廳寬的大廳。'],
+  'Infinity Vision': ['迪士尼認證的大廳', '迪士尼認證的大廳，銀幕大、畫面亮、音響好。'],
+  '彩蛋版': ['字幕後有彩蛋', '工作人員名單跑完後，還有一段劇情彩蛋，想看要留到最後。'],
+  '4K 修復': ['舊片修復', '舊片重新修復過，畫面比較清楚。'],
+  '黑白版': ['全片黑白', '整部片是黑白畫面。'],
+  'HFR': ['動作更順', '每秒的畫面比較多，快速的動作看起來更順。'],
+  '口碑場': ['上映前先播', '正式上映前先播的場次。'],
+  '海報場': ['送海報', '這場有送海報，數量和規則看戲院公告。'],
+  'QA 場': ['有映後座談', '放映後有座談，來賓看戲院公告。'],
+  '特別場': ['有活動或贈品', '有活動或贈品的場次，內容看戲院公告。'],
+  '國語': ['', '國語發音。'], '英語': ['', '英語發音。'], '日語': ['', '日語發音。'], '台語': ['', '台語發音。'], '粵語': ['', '粵語發音。'], '韓語': ['', '韓語發音。']
+};
+const about = v => ABOUT[v] || (v.includes('特別場') ? ABOUT['特別場'] : null);
+/* 有些片每個版本內容不一樣，要特別提醒 */
+const NOTE = { faen21357150: x => x.v.includes('彩蛋版') ? '' : x.v.includes('Infinity Vision') ? '這場字幕後也有劇情彩蛋，想看要留到最後。' : '這場沒有標「彩蛋版」，字幕後的劇情彩蛋不一定看得到。想看就選標「彩蛋版」或「Infinity Vision」的場次。' };
 const BOOK = /vscinemas|showtimes\.com\.tw|ambassador|in89|skcinemas|centuryasia|miramar|miranew|tixi|broadway|sbcmovies|venice|lunacinemax/;   // 能線上訂票的官網
 const tags = x => [...x.v, x.h].filter(Boolean);
 const addr = c => c.c + c.tw + c.a;
 const line = x => `${dayName(x.d)}${fmt(x.s)}${x.s >= 1440 ? '（過午夜）' : ''}　${C[x.c].n}${tags(x).length ? `（${tags(x).join('、')}）` : ''}`;
-const msg = x => `要不要看《${F[x.f].t}》？\n${line(x)}\n${x.e ? `${fmt(x.e)} 散場，片長 ${dur(F[x.f].m)}\n` : ''}${addr(C[x.c])}`;
+const code = x => { // 每一場都有自己的網址：片-戲院-日期-時間，同時間有兩個版本才加號碼
+  const k = S[x.f][x.d].filter(y => y.c === x.c && y.s === x.s).indexOf(x);
+  return [F[x.f].id, C[x.c].id, DAYS[x.d].s.replace(/-/g, ''), fmt(x.s).replace(':', ''), ...(k > 0 ? [k] : [])].join('-');
+};
+const decode = str => {
+  const [f, c, d, t = '', k] = str.split('-'), fi = F.findIndex(y => y.id === f), di = DAYS.findIndex(y => y.s.replace(/-/g, '') === d); if (fi < 0 || di < 0 || !/^\d{4}$/.test(t)) return null;
+  const m = +t.slice(0, 2) * 60 + +t.slice(2), same = S[fi][di].filter(y => C[y.c].id === c && y.s === (m < 360 ? m + 1440 : m));
+  return same[+k || 0] || same[0] || null;
+};
+const url = hash => location.origin + location.pathname.replace(/index\.html$/, '') + '#' + hash;
+const msg = x => `要不要看《${F[x.f].t}》？\n${line(x)}\n${x.e ? `${fmt(x.e)} 散場，片長 ${dur(F[x.f].m)}\n` : ''}${addr(C[x.c])}\n${url(code(x))}`;
+const PHONE = matchMedia('(pointer:coarse)').matches && !!navigator.share;      // 手機直接開分享選單，電腦用複製
+const send = async (text, btn) => { if (PHONE) try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } copy(text, btn); };
 const copy = async (text, btn) => {
   try { await navigator.clipboard.writeText(text); toast('已複製，貼給朋友就行'); }
   catch { const a = btn.closest('.acts'); a.querySelector('textarea')?.remove(); a.insertAdjacentHTML('beforeend', '<textarea readonly aria-label="要傳的訊息"></textarea>'); const t = a.querySelector('textarea'); t.value = text; t.focus(); t.select(); toast('這裡不能自動複製，請手動複製下面的文字'); }
+};
+const explain = x => { // 這場的版本是什麼意思
+  const rows = x.v.filter(about).map(v => `<p><b>${esc(v)}</b>${esc(about(v)[1])}</p>`), note = NOTE[F[x.f].id]?.(x);
+  return rows.length || note ? `<div class="ver"><dt>版本</dt><dd>${rows.join('')}${note ? `<p>${note}</p>` : ''}</dd></div>` : '';
 };
 const showOne = id => {
   const x = byId[id], c = C[x.c], f = F[x.f], d = dist(x.c), n = nowMin(x.d), more = S[x.f][x.d].filter(y => y.c === x.c && y !== x && (n === null || y.s >= n)), on = st.pins.includes(id);
   dlg.innerHTML = `<div class="dh"><h2 id="dT">${esc(f.t)}</h2><p>${dayName(x.d)}${esc(c.n)}</p><button type="button" class="x" data-x aria-label="關閉">×</button></div>
     <div class="big2"><b>${fmt(x.s)}</b><span>${x.s >= 1440 ? '過午夜，' : ''}${x.e ? `${fmt(x.e)} 散場` : '片長還沒公布'}${tags(x).map(v => `<span class="tag">${esc(v)}</span>`).join('')}</span></div>
-    <dl class="dl"><div><dt>片長</dt><dd>${f.m ? dur(f.m) + '，不含廣告和預告' : '還沒公布'}</dd></div>${f.r ? `<div><dt>分級</dt><dd>${f.r}</dd></div>` : ''}<div><dt>地點</dt><dd>${esc(addr(c))}${d == null ? '' : `<br>離${st.loc.pin ? '你' : esc(st.loc.n)}直線 ${km(d)} 公里`}</dd></div>${c.p ? `<div><dt>電話</dt><dd>${esc(c.p)}</dd></div>` : ''}</dl>
+    <dl class="dl">${explain(x)}<div><dt>片長</dt><dd>${f.m ? dur(f.m) + '，不含廣告和預告' : '還沒公布'}</dd></div>${f.r ? `<div><dt>分級</dt><dd>${f.r}</dd></div>` : ''}<div><dt>地點</dt><dd>${esc(addr(c))}${d == null || atSpot(x.c) ? '' : `<br>離${st.loc.pin ? '你' : esc(st.loc.n)}直線 ${km(d)} 公里`}</dd></div>${c.p ? `<div><dt>電話</dt><dd>${esc(c.p)}</dd></div>` : ''}</dl>
     ${more.length ? `<div class="same"><h3>這家的其他時間</h3><div>${more.map(y => seatHTML(y, T())).join('')}</div></div>` : ''}
-    <div class="acts"><a class="btn main" href="${esc(c.u)}" target="_blank" rel="noopener">${/atmovies/.test(c.u) ? '看完整時刻' : BOOK.test(c.u) ? '到官網訂票' : '看戲院官網'}</a><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.n + ' ' + addr(c))}" target="_blank" rel="noopener">在地圖看路線</a><button type="button" class="btn" data-copy="${esc(id)}">複製給朋友</button><button type="button" class="btn" data-pin="${esc(id)}" aria-pressed="${on}">${on ? '已留著' : '留著'}</button></div>`;
+    <div class="acts"><a class="btn main" href="${esc(c.u)}" target="_blank" rel="noopener">${/atmovies/.test(c.u) ? '看完整時刻' : BOOK.test(c.u) ? '到官網訂票' : '看戲院官網'}</a><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.n + ' ' + addr(c))}" target="_blank" rel="noopener">在地圖看路線</a><button type="button" class="btn" data-copy="${esc(id)}">${PHONE ? '傳給朋友' : '複製給朋友'}</button><button type="button" class="btn" data-pin="${esc(id)}" aria-pressed="${on}">${on ? '已留著' : '留著'}</button></div>`;
   if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 };
-const showCompare = () => {
-  const xs = st.pins.map(id => byId[id]), best = (v, name) => { const a = xs.map(v), m = Math.min(...a); return i => xs.length > 1 && a[i] === m && a.filter(q => q === m).length < xs.length ? `<span>${name}</span>` : ''; };
+const showCompare = shared => { // shared：朋友傳來的那幾場
+  const xs = shared || st.pins.map(id => byId[id]), best = (v, name) => { const a = xs.map(v), m = Math.min(...a); return i => xs.length > 1 && a[i] === m && a.filter(q => q === m).length < xs.length ? `<span>${name}</span>` : ''; };
   const tg = [best(x => x.d * 2000 + x.s, '最早開演'), best(x => x.d * 2000 + (x.e || 9999), '最早散場'), ...(st.loc?.la != null ? [best(x => Math.round(dist(x.c) * 10), '離你最近')] : [])];
-  dlg.innerHTML = `<div class="dh"><h2 id="dT">留著的 ${xs.length} 場</h2><p>比一比，或傳給朋友選</p><button type="button" class="x" data-x aria-label="關閉">×</button></div>
-    <div class="cmp">${xs.map((x, i) => `<article><h3>${esc(F[x.f].t)}</h3><div class="l"><b>${fmt(x.s)}</b><span>${dayName(x.d)}${esc(C[x.c].n)}${tags(x).map(v => `<span class="tag">${esc(v)}</span>`).join('')}</span><span>${x.e ? fmt(x.e) + ' 散場' : ''}</span><span>${st.loc?.la != null ? km(dist(x.c)) + ' 公里' : ''}</span></div><div class="f">${tg.map(t => t(i)).join('')}<button type="button" data-go="${esc(x.id)}">看這場</button><button type="button" data-out="${esc(x.id)}">拿掉</button></div></article>`).join('')}</div>
-    <div class="acts"><button type="button" class="btn main" data-vote>複製，讓大家投票</button></div>`;
-  if (!dlg.open) dlg.showModal();
+  dlg.innerHTML = `<div class="dh"><h2 id="dT">${shared ? `朋友選了 ${xs.length} 場` : `留著的 ${xs.length} 場`}</h2><p>${shared ? '選一場，把答案傳回去' : '比一比，或傳給朋友選'}</p><button type="button" class="x" data-x aria-label="關閉">×</button></div>
+    <div class="cmp">${xs.map((x, i) => `<article><h3>${shared ? `<u>${'ABCD'[i]}</u>` : ''}${esc(F[x.f].t)}</h3><div class="l"><b>${fmt(x.s)}</b><span>${dayName(x.d)}${esc(C[x.c].n)}${tags(x).map(v => `<span class="tag">${esc(v)}</span>`).join('')}</span><span>${x.e ? fmt(x.e) + ' 散場' : ''}</span><span>${st.loc?.la != null ? km(dist(x.c)) + ' 公里' : ''}</span></div><div class="f">${tg.map(t => t(i)).join('')}<div><button type="button" data-go="${esc(x.id)}">看這場</button>${shared ? `<button type="button" class="yes" data-choose="${'ABCD'[i]}${esc(x.id)}">選這場</button>` : `<button type="button" data-out="${esc(x.id)}">拿掉</button>`}</div></div></article>`).join('')}</div>
+    <div class="acts">${shared ? '' : `<button type="button" class="btn main" data-vote>${PHONE ? '傳給大家投票' : '複製，讓大家投票'}</button>`}</div>`;
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 };
 const drawDock = () => {
   const n = st.pins.length;
@@ -499,8 +557,9 @@ document.addEventListener('click', ev => {
   else if (d.out) { st.pins = st.pins.filter(p => p !== d.out); drawDock(); save(); if (fm >= 0) drawHall(true); st.pins.length ? showCompare() : dlg.close(); }
   else if (d.go) showOne(d.go);
   else if (d.x !== undefined) dlg.close();
-  else if (d.copy) copy(msg(byId[d.copy]), b);
-  else if (d.vote !== undefined) copy('想看哪一場？回覆字母就好\n\n' + st.pins.map((id, i) => `${'ABCD'[i]}　《${F[byId[id].f].t}》\n${line(byId[id])}${byId[id].e ? `，${fmt(byId[id].e)} 散場` : ''}`).join('\n\n'), b);
+  else if (d.copy) send(msg(byId[d.copy]), b);
+  else if (d.choose) { const [k, id] = [d.choose[0], d.choose.slice(1)]; send(`我選 ${k}：《${F[byId[id].f].t}》\n${line(byId[id])}`, b); }
+  else if (d.vote !== undefined) { const xs = st.pins.map(id => byId[id]); send(`想看哪一場？回覆字母就好\n${url('pick-' + xs.map(code).join('_'))}\n\n` + xs.map((x, i) => `${'ABCD'[i]}　《${F[x.f].t}》\n${line(x)}${x.e ? `，${fmt(x.e)} 散場` : ''}`).join('\n\n'), b); }
   else if (b.id === 'cmp') showCompare();
   else if (b.id === 'clr') { const old = [...st.pins]; st.pins = []; drawDock(); save(); if (fm >= 0) drawHall(true); toast('都拿掉了', () => { st.pins = old; drawDock(); save(); if (fm >= 0) drawHall(true); }); }
   else if (b.id === 'geo') { b.disabled = true; b.textContent = '正在找你的位置…'; const back = () => { b.disabled = false; b.textContent = '用我現在的位置'; }; navigator.geolocation.getCurrentPosition(p => { back(); const { latitude: la, longitude: ln } = p.coords, hit = townAt(...world(la, ln, '')); hit ? setLoc({ n: M.c[hit[0][0]] + hit[0][1], c: M.c[hit[0][0]], la, ln, pin: true }) : toast('你的位置不在台灣，請改用打字或點地圖'); }, () => { back(); toast('拿不到位置，請改用打字或點地圖'); }, { timeout: 12000, maximumAge: 3e5 }); }
@@ -532,7 +591,12 @@ const route = () => {
   $('#n1').toggleAttribute('aria-current', false); $('#n2').toggleAttribute('aria-current', false); $(notes ? '#n2' : '#n1').setAttribute('aria-current', 'page');
   if (notes) document.body.style.setProperty('--hi', '#fff');
   else {
-    fm = F.findIndex(f => f.id === h); if (fm < 0 && /^f\w{6,}$/.test(h)) toast('這部片現在查不到場次了'); rowsMax = 8; zoomOut = false; if (fm !== was) st.ver = '';
+    const many = h.startsWith('pick-'), codes = (many ? h.slice(5) : h).split('_'), xs = h.includes('-') ? codes.map(decode).filter(Boolean).slice(0, 4) : [], id = codes[0].split('-')[0];
+    fm = xs.length ? xs[0].f : F.findIndex(f => f.id === id); if (fm < 0 && /^f\w{6,}$/.test(id)) toast('這部片現在查不到場次了'); else if (h.includes('-') && !xs.length) toast('這場查不到了，可能已經演完，或戲院改了時間');
+    if (h.includes('-')) { // 別人傳來的連結：開到那一天，再跳出那一場
+      history.replaceState(null, '', '#' + (fm < 0 ? 'find' : F[fm].id));
+      if (xs.length) { st.d = xs[0].d; st.t = xs[0].s < D1 - 60 ? snap(xs[0].s) : null; setTimeout(() => many ? showCompare(xs) : showOne(xs[0].id)); }
+    } rowsMax = 8; zoomOut = false; if (fm !== was) st.ver = '';
     if (fm >= 0 && !S[fm][st.d]?.length) { const o = DAYS.findIndex((_, i) => S[fm][i]?.length); if (o >= 0) st.d = o; }
     drawHero(); if (fm >= 0) update(true);
   }
@@ -564,7 +628,7 @@ const places = () => {
   PLACES = [...COUNTIES.map(c => ({ kind: '縣市', n: c, c, k: [norm(c), norm(c.slice(0, -1))] })),
     ...M.t.map(t => ({ kind: '行政區', n: M.c[t[0]] + t[1], c: M.c[t[0]], la: t[3], ln: t[2], k: [norm(M.c[t[0]] + t[1]), norm(M.c[t[0]].slice(0, -1) + t[1]), norm(t[1])] })),
     ...STATIONS.map(s => ({ kind: '車站', ...s, c: '', k: [norm(s.n), norm(s.n.replace('車站', '火車站'))] })),
-    ...C.map(c => ({ kind: '影城', n: c.n, c: c.c, la: c.la, ln: c.ln, k: [norm(c.n)] }))];
+    ...C.map(c => ({ kind: '影城', n: c.n, c: c.c, la: c.la, ln: c.ln, k: [norm(c.n), ...(c.n.includes('老虎城') ? ['tigercity威秀'] : [])] }))];
   for (const p of PLACES) p.w = C.filter(c => p.la ? Math.hypot((p.la - c.la) * 110.9, (p.ln - c.ln) * 101.9) < 8 : c.c === p.c).length;   // 同名的地方，戲院多的排前面
 };
 const restore = kept => { // 位置和留著的場次會記住；日期和時間只記半小時，不然隔天打開會停在舊的日子
@@ -596,7 +660,7 @@ const start = data => {
     if (navigator.geolocation && (document.featurePolicy ? document.featurePolicy.allowsFeature('geolocation') : self === top)) $('#geo').hidden = false;
     addEventListener('hashchange', route); route();
   }).catch(() => { $('#wall').innerHTML = '<p class="load">場次沒有載入成功。重新整理一次試試。</p>'; });
-  let rs, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (innerWidth === lastW || !M) return; lastW = innerWidth; fitScene(); if (fm >= 0 && $('#notes').hidden) { drawHall(); markMap(true); } }, 140); });
+  let rs, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (innerWidth === lastW || !M) return; lastW = innerWidth; fitScene(); setBoard(F[fm] || null); place(); if (fm >= 0 && $('#notes').hidden) { drawHall(); markMap(true); } }, 140); });
   setInterval(() => { if (fm >= 0 && nowMin(st.d) !== null && $('#notes').hidden && !dlg.open && !document.activeElement.closest?.('.hs,form,#main')) { drawBand(); retime(); } }, 60000);
 };
 const hot = window.claude?.hot;

@@ -21,7 +21,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--b);overflow-x:clip}
 h1,h2,h3{font-family:var(--d);font-weight:400;line-height:1.18;margin:0;text-wrap:balance}p{margin:0}i{font-style:normal}
 button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}
-.in{max-width:1240px;margin-inline:auto;padding-inline:var(--g)}
+.in{max-width:calc(1112px + 2*var(--g));margin-inline:auto;padding-inline:var(--g)}
 .btn{min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.main{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--tint)}.btn.main:hover{background:var(--ink);opacity:.88}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}.cut :focus-visible,.nhead :focus-visible,footer :focus-visible{outline-color:#fff}
@@ -60,7 +60,8 @@ button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}
 @media(min-width:901px){body:not(.home) .hero{height:clamp(286px,24vw,400px)}body:not(.home) :is(.sbox,.meta){max-width:min(440px,33vw,604px - 11.7vw)}}
 body:not(.home) .nav span{display:none}
 @media(max-width:700px){.nav span{display:none}.nav .in{gap:4px 12px}}
-@media(max-width:480px){.hero{height:103.8vw}.meta{font-size:15px;white-space:nowrap}.home .hero{height:124vw}.sbox button{padding:0 14px}.sbox input{font-size:17px;padding:0 8px 0 10px}}
+@media(min-width:901px) and (max-height:800px){body:not(.home) .hero{height:clamp(236px,18.6vw,330px)}}
+@media(max-width:480px){.hero{height:73.1vw}.meta{display:none}body:not(.home) .ask{top:calc(35vw - 29px)}body:not(.home) .sbox{max-width:calc(88vw - var(--g));margin-top:0}.home .hero{height:124vw}.sbox button{padding:0 14px}.sbox input{font-size:17px;padding:0 8px 0 10px}}
 </style>
 
 <nav class="nav" aria-label="主選單"><div class="in">
@@ -112,7 +113,7 @@ body:not(.home) .nav span{display:none}
 <style>
 .cut{background:var(--band);color:#fff;padding-block:10px 14px;position:relative;z-index:2}
 .top{display:flex;align-items:flex-end;gap:10px 14px}.top p{margin-left:auto;font-weight:500;line-height:44px}
-.days{display:flex;gap:6px;padding-inline:2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.days::-webkit-scrollbar{display:none}.days :focus-visible{outline-offset:-4px}.days:has(button:nth-child(5))~p{display:none}.days:has(button:nth-child(5)) button{padding-inline:13px}.pre{flex:none;margin-left:auto}.top p+.pre{margin-left:0}.days:has(button:nth-child(5))~.pre{margin-left:auto}.days button{flex:none;border:0;border-radius:11px 11px 0 0;background:rgb(0 0 0/.3);color:#fff;font:600 18px/1.2 var(--n);min-height:46px;padding:4px 20px}.days button:hover{background:rgb(0 0 0/.5)}.days button[aria-pressed=true]{background:#000}.days b{font-weight:800;font-size:21px;margin-right:5px}
+.days{display:flex;gap:6px;padding-inline:2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.days::-webkit-scrollbar{display:none}.days :focus-visible{outline-offset:-4px}.days:has(button:nth-child(5))~p{display:none}.days:has(button:nth-child(5)){gap:5px}.days:has(button:nth-child(5)) button{padding-inline:10px}.pre{flex:none;margin-left:auto}.top p+.pre{margin-left:0}.days:has(button:nth-child(5))~.pre{margin-left:auto}.days button{flex:none;border:0;border-radius:11px 11px 0 0;background:rgb(0 0 0/.3);color:#fff;font:600 18px/1.2 var(--n);min-height:46px;padding:4px 20px}.days button:hover{background:rgb(0 0 0/.5)}.days button[aria-pressed=true]{background:#000}.days b{font-weight:800;font-size:21px;margin-right:5px}
 .pre{display:flex;gap:7px;padding-bottom:6px}.pre button,.days button{white-space:nowrap}.pre button{min-height:44px;border:2px solid rgb(255 255 255/.75);border-radius:9px;background:none;color:#fff;font-weight:700;padding:2px 15px}.pre button:hover{background:#fff;color:#0b2540}.pre button[aria-pressed=true]{background:var(--mine);border-color:var(--mine);color:#0b2540}
 .strip{background:#000;padding-block:19px;position:relative}
 .strip::before,.strip::after{content:"";position:absolute;left:0;right:0;top:6px;height:7px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--band) 5px 14px,transparent 14px 19px)}
@@ -129,6 +130,7 @@ body:not(.home) .nav span{display:none}
 .gone{position:absolute;inset-block:0;left:0;background:repeating-linear-gradient(115deg,rgb(0 0 0/.75) 0 5px,rgb(0 0 0/.5) 5px 10px);pointer-events:none}
 .hrs{position:relative;height:30px;font:600 16px/30px var(--n)}.hrs span{position:absolute;translate:-50% 0}
 .cap{font-size:14px;line-height:1.4;margin-top:4px}
+@media(min-width:901px) and (max-height:800px){.frames{height:58px}}
 @media(max-width:900px){.top p{display:none}.top p+.pre{margin-left:auto}}
 @media(max-width:360px){.days button{font-size:16px}.days b{font-size:18px}}
 @media(max-width:700px){.cut{display:flex;flex-direction:column}.cut>.in{width:100%}.top{display:contents}.cut .top .days~.pre{margin-inline:var(--g)}.top .days{padding-inline:var(--g)}.days:not(:has(button:nth-child(4))) button{flex:1;padding-inline:6px}.pre{order:9;padding-block:10px 0}.pre button{flex:1;padding-inline:4px}.frames i:nth-child(2n){display:none}}
@@ -168,7 +170,7 @@ body:not(.home) .nav span{display:none}
 .hall>p{color:var(--soft);margin-top:3px}.hall .cts+.how{margin-top:20px}.how b{color:var(--ink)}
 .hc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-block:14px 16px}
 .seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.seg button{border:0;background:none;min-height:42px;padding:0 14px;font-weight:700;white-space:nowrap}.seg button+button{border-left:2px solid var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.hc select{appearance:none;min-height:46px;border:2px solid var(--line);border-radius:8px;padding:0 38px 0 13px;font-weight:700;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:right 19px center,right 13px center;background-size:6px 6px;background-repeat:no-repeat}.hc select.set,.hc select:hover{border-color:var(--ink)}
+.hc select{appearance:none;min-height:46px;border:2px solid var(--line);border-radius:8px;padding:0 38px 0 13px;font-weight:700;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:right 19px center,right 13px center;background-size:6px 6px;background-repeat:no-repeat}.hc select{max-width:236px;text-overflow:ellipsis}.hc select.set,.hc select:hover{border-color:var(--ink)}
 .scr{height:32px;margin:0 6% 2px;border-top:7px solid var(--ink);border-radius:50%/100% 100% 0 0;text-align:center;font-size:14px;line-height:34px;color:var(--soft)}
 .hs{overflow-x:auto;border-radius:6px;scroll-behavior:smooth;overscroll-behavior-x:contain}
 .rw{display:grid;grid-template-columns:var(--gc);width:max-content;min-width:100%}
@@ -187,7 +189,9 @@ body:not(.home) .nav span{display:none}
 .nil{max-width:620px;padding-block:6px 20px}.nil .btn{margin:14px 10px 0 0}
 @media(max-width:900px){.res,.res.none{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:26px}.res{grid-template-areas:"loc" "picks" "hall" "map"}.res.none{grid-template-areas:"loc" "map" "hall"}.map{height:330px}.res.none .map{height:min(430px,112vw)}
 .lb{grid-column:1/-1;width:calc(100vw - 2*var(--g));display:flex;align-items:center;gap:9px;padding:11px 0 3px}.lb u{width:30px;height:28px;line-height:28px;flex:none}.lb i{margin-left:auto;white-space:nowrap}.rw+.rw .ce{border-top:0}.ce{padding-block:5px 9px;align-content:flex-start}.hd .lb{display:none}.mapw{position:static}.loc.set:not(.open) :is(.pbox,.geo,#lp){display:none}.loc.set:not(.open) .lt{margin:0}.loc.set:not(.open) #chg{display:inline-flex}}
-@media(max-width:520px){.seg{flex:1 1 100%}.seg button{flex:1;padding-inline:4px}.hc select{flex:1}.pk{gap:11px}.tk{min-height:102px;max-width:none}}
+@media(min-width:901px) and (max-height:800px){.res{padding-top:20px}.picks{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:baseline}.picks .pk{grid-column:1/-1}}
+@media(max-width:700px){.res{grid-template-areas:"loc" "picks" "cut" "hall" "map";gap:20px;padding-top:16px}.res.none{grid-template-areas:"loc" "cut" "map" "hall"}.res .cut{grid-area:cut;margin-inline:calc(-1*var(--g));margin-block:8px}.picks h2{font-size:25px}.pk{margin-top:9px}}
+@media(max-width:520px){.seg{flex:1 1 100%}.seg button{flex:1;padding-inline:4px}.hc select{flex:1;max-width:none}.pk{gap:11px}.tk{min-height:102px;max-width:none}}
 </style>
 
 <section class="res in" id="res">
@@ -246,6 +250,8 @@ body.dock footer{padding-bottom:110px}
       <div><h3>不知道哪一場最適合</h3><p>四個網站的場次頁都沒有把遠近和時間放在一起，要自己比。</p><p>直接推薦最多三場：離你最近、時間最接近、最近的 IMAX 這類特殊版本。現在趕不到的不推薦。</p></div>
       <div><h3>已經開演的還排在最前面</h3><p>下午 4 點多打開國賓《沙丘：第三部》，第一場還是早上 10:50，樣子跟還沒開演的一樣。</p><p>當天已經開演的自動拿掉，膠卷上過去的時間也會畫上斜線。</p></div>
       <div><h3>散場時間要自己加</h3><p>威秀、國賓、開眼的場次頁只列開演時間，要自己拿片長去加。</p><p>推薦的票券和每一場的詳細資料都寫好幾點散場。</p></div>
+      <div><h3>版本名稱看不懂</h3><p>開眼的場次表只寫「MUCROWN廳」「IV 3D版」，沒說差在哪。</p><p>點開場次就有一句白話說明，例如「椅子會動」「字幕後有彩蛋」。選版本的選單裡也有。</p></div>
+      <div><h3>約朋友要講一長串</h3><p>片名、戲院、日期、時間、版本，漏講一個就可能買錯。</p><p>每一場都有自己的連結，朋友點開就是那一場。也能一次傳四場，讓大家選一個字母。</p></div>
     </div>
   </section>
   <section class="nsec in">
@@ -269,7 +275,7 @@ body.dock footer{padding-bottom:110px}
       <div><dt>讓使用者去認知而非記住系統</dt><dd>打一個字就開始列片名，不用記得全名。想比較的場次先「留著」，再並排看。</dd></div>
       <div><dt>可達性：讓更多人能讀懂與操作</dt><dd>搜尋、膠卷和場次圖都能用鍵盤操作。報讀軟體會念出每一場的戲院、版本和散場時間。</dd></div></dl></div>
     <div class="pr"><h3>W7<br>畫面與資訊架構</h3><dl>
-      <div><dt>視覺層級</dt><dd>推薦的票券上，最大的字是開演時間，再來是推薦理由和戲院，距離和版本最小。</dd></div>
+      <div><dt>視覺層級</dt><dd>推薦的票券上，最大的字是開演時間，再來是推薦理由和戲院，距離和版本最小。手機上推薦排在日期和膠卷前面，搜尋完不用滑就看得到。</dd></div>
       <div><dt>對比</dt><dd>接近你要的時間是深紅底白字，其他時間是淡紅，一眼就分開。</dd></div>
       <div><dt>留白</dt><dd>場次圖上空著的格子，就是那個時間沒有場次。空白本身也是資訊。</dd></div>
       <div><dt>現在在哪裡、可以做什麼、下一步怎麼做、做完發生什麼</dt><dd>上面是你找的片，往下依序選時間、位置、場次。點開一場就能到官網訂票或複製訊息，按完會有提示。</dd></div></dl></div>
@@ -301,12 +307,12 @@ dialog::backdrop{background:rgb(4 14 28/.72)}
 .dh{background:var(--red);color:#fff;padding:20px 22px 18px;position:relative}.dh h2{font-size:clamp(25px,5vw,33px);padding-right:52px}.dh p{margin-top:6px;font-weight:500}
 .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgb(0 0 0/.22);color:#fff;font:400 32px/40px var(--b);padding:0 0 4px}.dh :focus-visible{outline-color:#fff}
 .big2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding:20px 22px 0}.big2 b{font:800 58px/1 var(--n)}.big2 span{font-size:17px}
-.dl{margin:0;padding:14px 22px 6px}.dl div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}.dl dt{color:var(--soft)}.dl dd{margin:0}.dl a{color:inherit}
+.dl{margin:0;padding:14px 22px 6px}.dl div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}.dl dt{color:var(--soft)}.dl dd{margin:0}.ver dd p+p{margin-top:5px}.ver b{margin-right:.5em}.dl a{color:inherit}
 .same{padding:10px 22px 4px}.same h3{font-size:20px;margin-bottom:9px}.same div{display:flex;flex-wrap:wrap;gap:6px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 22px}
 .acts textarea{width:100%;min-height:130px;font:15px/1.5 var(--b);border:2px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
-.cmp{padding:12px 22px 0}.cmp article{padding-block:13px;border-bottom:1px solid var(--line)}.cmp h3{font-size:21px}.cmp .l{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-top:5px}.cmp .l b{font:800 31px/1 var(--n)}
-.cmp .f{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:4px}.cmp .f span{background:var(--tint);border-radius:5px;padding:1px 9px;font-weight:700;font-size:14px}.cmp .f button{min-height:44px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:4px}.cmp .f button:first-of-type{margin-left:auto}
+.cmp{padding:12px 22px 0}.cmp article{padding-block:13px;border-bottom:1px solid var(--line)}.cmp h3{font-size:21px}.cmp h3 u{text-decoration:none;display:inline-block;width:30px;text-align:center;background:var(--ink);color:var(--bg);font:800 19px/29px var(--n);border-radius:8px 8px 5px 5px;margin-right:9px}.cmp .f .yes{background:var(--mine);color:#0b2540;text-decoration:none;border-radius:8px;padding:0 14px}.cmp .l{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-top:5px}.cmp .l b{font:800 31px/1 var(--n)}
+.cmp .f{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:4px}.cmp .f span{background:var(--tint);border-radius:5px;padding:1px 9px;font-weight:700;font-size:14px}.cmp .f button{min-height:44px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:4px}.cmp .f div{margin-left:auto;display:flex;gap:8px}
 .tag{display:inline-block;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1.35 var(--b);padding:0 5px;margin-left:6px;white-space:nowrap;vertical-align:1px}
 .dockbar{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg)}.dockbar .in{display:flex;align-items:center;gap:12px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
 .dockbar p{font:400 21px/1.2 var(--d);margin-right:auto}.dockbar .btn{border-color:var(--bg);color:var(--bg)}.dockbar .btn.main{background:var(--mine);border-color:var(--mine);color:#0b2540}.dockbar .btn:not(.main):hover{background:var(--bg);color:var(--ink)}.dockbar :focus-visible{outline-color:var(--mine)}
