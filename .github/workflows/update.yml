@@ -1,0 +1,58 @@
+name: 更新場次並放上網站
+
+on:
+  schedule: # GitHub 用世界標準時間，台灣要加 8 小時
+    - cron: '40 21 * * *' # 每天 05:40，全部日期重讀一次
+    - cron: '20 12 * * *' # 每天 20:20，補明天和新公布的日期
+    - cron: '50 10 * * 3' # 每週三 18:50，影城剛公布下一週
+  workflow_dispatch: # 想馬上更新時，自己按「Run workflow」
+  push:
+    branches: [main]
+    paths: ['site/**', 'scripts/**', '.github/workflows/update.yml']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 讀最新的場次
+        run: |
+          if [ "${{ github.event_name }}" = push ] && [ -f site/data.json ]; then
+            echo '只是改網站，場次沿用現有的。'
+          elif [ "${{ github.event.schedule }}" = '20 12 * * *' ]; then
+            python3 scripts/update.py
+          else
+            python3 scripts/update.py --full
+          fi
+
+      - name: 存下這次的場次
+        run: |
+          git config user.name 'next-show'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/data.json scripts/films.json
+          if ! git diff --cached --quiet; then
+            git commit -m "場次更新 $(TZ=Asia/Taipei date '+%m/%d %H:%M')"
+            git pull --rebase --autostash
+            git push
+          fi
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: page
+        uses: actions/deploy-pages@v5

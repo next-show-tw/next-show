@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>下一場 電影場次</title>
+<meta name="claude:search" content="下一場是台灣的電影場次搜尋網站。打片名或平常的叫法（例如復聯5），就列出全台有演的戲院；選你在哪裡之後，用像選位子一樣的場次圖挑：越前排的戲院離你越近，左右是開演時間。也會直接推薦離你最近和時間最剛好的場次，可以留著幾場比較、複製訊息約朋友。畫面是會隨時間變色的老戲院街景、膠卷時間軸和紅色座椅。Movie showtimes search for Taiwan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="打片名，看它在全台戲院的場次，再依你的位置和時間挑。">
+<meta property="og:title" content="下一場 電影場次"><meta property="og:description" content="打片名，看它在全台戲院的場次，再依你的位置和時間挑。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b31b27'/%3E%3Cpath d='M6 21V12a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v9z' fill='%23ffcc1a'/%3E%3Crect x='4' y='20' width='24' height='6' rx='2' fill='%23ffe7a0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+Marker+Gothic&family=Noto+Sans+TC:wght@400;500;700&family=Sofia+Sans+Condensed:wght@600;800&display=swap">
+<style>
+/* 黃色是你選的（位置、時間、留著的），紅色是場次 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1b30);--ink:light-dark(#0b2540,#f1f6fb);--soft:light-dark(#47607a,#a8bcd0);--line:light-dark(#d2dce6,#2a4460);
+--red:light-dark(#c3202c,#d5343c);--pale:light-dark(#f8dcdc,#4a2230);--band:light-dark(#b31b27,#7d121c);--seat:light-dark(#cf2f3a,#9a1c27);--mine:#ffcc1a;--tint:light-dark(#fff0b0,#4d431a);--sea:light-dark(#cfe7ef,#0e2f4c);--land:light-dark(#fffdf6,#1d3d5e);--g:max(5vw,16px);
+--d:"LXGW Marker Gothic","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--n:"Sofia Sans Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--b);overflow-x:clip}
+h1,h2,h3{font-family:var(--d);font-weight:400;line-height:1.18;margin:0;text-wrap:balance}p{margin:0}i{font-style:normal}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}
+.in{max-width:1240px;margin-inline:auto;padding-inline:var(--g)}
+.btn{min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.main{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--tint)}.btn.main:hover{background:var(--ink);opacity:.88}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.cut :focus-visible,.nhead :focus-visible,footer :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:absolute;z-index:7;top:0;left:0;right:0;color:var(--hi,#fff)}
+.nav .in{display:flex;align-items:center;gap:4px 18px;height:62px}
+.nav a{color:inherit;text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding-inline:4px}
+.nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.nav .brand{font:400 25px/1 var(--d);color:#0b2540;background:var(--mine);border-radius:12px 12px 6px 6px;padding:0 15px;min-height:42px;margin-right:4px;box-shadow:inset 0 -5px 0 #e0a800}
+.nav span{margin-left:auto;font-weight:500}
+.hero{position:relative;z-index:3;height:clamp(390px,33vw,560px);color:var(--hi,#fff);background:linear-gradient(var(--k1,#1f3d6c),var(--k2,#8f5d70) 40%,var(--k3,#ee8a5c) 66%);isolation:isolate}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.ask{position:absolute;left:0;right:0;top:62px;z-index:4}
+.ask h1{font-size:clamp(32px,4.1vw,54px)}
+.sbox,.pbox{position:relative;display:flex;background:#fff;color:#0b2540;border-radius:12px;padding:5px}
+.sbox{max-width:500px;margin-top:9px}.pbox{border:2px solid var(--ink);padding:3px}
+.sbox input,.pbox input{flex:1;border:0;background:none;outline:0;font-weight:500;font-size:18px;padding:0 12px;min-height:48px;color:#0b2540}.pbox input{font-size:16px;min-height:42px}
+.sbox input::placeholder,.pbox input::placeholder{color:#5b7188;opacity:1}
+.sbox:focus-within,.pbox:focus-within{box-shadow:0 0 0 4px var(--mine)}
+.sbox button,.pbox button{border:0;border-radius:9px;background:var(--mine);color:#0b2540;font-weight:700;padding:0 18px;flex:none}.sbox button:hover,.pbox button:hover{background:#ffdc5c}
+.sug{position:absolute;z-index:9;top:calc(100% + 6px);left:0;right:0;margin:0;padding:6px;list-style:none;background:#fff;color:#0b2540;border-radius:12px;box-shadow:0 12px 34px rgb(4 14 28/.38);max-height:min(390px,54vh);overflow:auto}
+.sug li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding:9px 12px;border-radius:8px;cursor:pointer;line-height:1.35}.sug li[aria-selected=true]{background:#fff0b0}
+.sug b{font:400 20px/1.3 var(--d)}.pbox .sug b{font:700 16px/1.4 var(--b)}.sug span{font-size:14px;color:#47607a}.sug em{font-style:normal;flex-basis:100%;font-size:14px;color:#47607a}.sug .no{cursor:default}
+.tips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tips button{border:0;border-radius:99px;background:#fff;color:#0b2540;font-weight:700;min-height:44px;padding:0 16px}.tips button:hover{background:var(--mine)}
+.meta{margin-top:8px;font-weight:500;line-height:1.45;width:fit-content;background:#0b2540;color:#fff;border-radius:8px;padding:4px 12px}
+.seats{position:absolute;left:0;right:0;bottom:-1px;display:flex;justify-content:center;align-items:flex-end;height:98px;overflow:hidden;isolation:isolate;z-index:1;pointer-events:none}
+.seats i{flex:none;width:66px;height:30px;margin-inline:2px;border-radius:14px 14px 0 0;background:var(--band);box-shadow:inset 0 3px 0 var(--seat),inset -7px 0 0 rgb(0 0 0/.16);position:relative}
+.seats i.on::before,.seats i.on::after{content:"";position:absolute;z-index:-1;left:50%;translate:-50% 0;background:#26070d}
+.seats i.on::before{width:25px;height:28px;border-radius:50%;bottom:36px}.seats i.on::after{width:50px;height:24px;border-radius:20px 20px 0 0;bottom:18px}
+@media(min-width:901px){body:not(.home) .hero{height:clamp(286px,24vw,400px)}body:not(.home) :is(.sbox,.meta){max-width:min(440px,33vw,604px - 11.7vw)}}
+body:not(.home) .nav span{display:none}
+@media(max-width:700px){.nav span{display:none}.nav .in{gap:4px 12px}}
+@media(max-width:480px){.hero{height:103.8vw}.meta{font-size:15px;white-space:nowrap}.home .hero{height:124vw}.sbox button{padding:0 14px}.sbox input{font-size:17px;padding:0 8px 0 10px}}
+</style>
+
+<nav class="nav" aria-label="主選單"><div class="in">
+  <a class="brand" href="#find">下一場</a>
+  <a href="#find" id="n1">找電影</a>
+  <a href="#notes" id="n2">設計筆記</a>
+  <span id="cnt"></span>
+</div></nav>
+
+<main id="app">
+<header class="hero" id="hero">
+  <svg id="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="街角的老戲院，看板會換成你找的電影"></svg>
+  <div class="ask"><div class="in">
+    <h1 id="h1">想看哪部電影？</h1>
+    <form class="sbox" id="sf" role="search">
+      <label class="sr" for="q">電影名稱</label>
+      <input id="q" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" placeholder="片名或平常的叫法">
+      <button type="submit">找場次</button>
+      <ul class="sug" id="sug" role="listbox" aria-label="電影" hidden></ul>
+    </form>
+    <div class="tips" id="tips"></div>
+    <p class="meta" id="meta" hidden></p>
+  </div></div>
+  <div class="seats" id="seats" aria-hidden="true"></div>
+</header>
+
+<style>
+.wallh{padding-block:clamp(28px,3.6vw,48px) 90px}.wallh h2{font-size:clamp(27px,3.2vw,40px)}.wallh>p{color:var(--soft);margin-top:4px}
+.wall{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 22px;margin-top:22px;align-items:start}
+.bd{grid-column:span 2;border:0;background:none;padding:0;text-align:left;border-radius:4px}.bd:nth-child(-n+2){grid-column:span 3}
+.bd svg{display:block;width:100%;border:7px solid #6b3a26;border-radius:3px;background:#6b3a26}.bd:hover svg{border-color:var(--red)}
+.bd p{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;margin-top:7px;line-height:1.4}.bd p b{font:800 24px/1.2 var(--n)}.bd p span{color:var(--soft)}
+.oth{margin-top:40px;font-size:clamp(23px,2.4vw,30px)!important}
+.ol{columns:3 250px;column-gap:32px;margin-top:12px}.ol button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;min-height:46px;padding:5px 2px;break-inside:avoid;line-height:1.35;font-weight:500}.ol button:hover{background:var(--tint)}.ol span{flex:none;color:var(--soft);font:600 17px/1 var(--n)}
+.om{margin-top:18px}
+.load{font:400 24px/1.4 var(--d);padding:12px 0 60px}
+@media(max-width:700px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.bd{grid-column:span 1}.bd:nth-child(-n+2){grid-column:1/-1}.bd svg{border-width:5px}}
+</style>
+
+<section class="wallh in" id="home">
+  <h2>最多戲院在演的片</h2>
+  <p>也可以直接點看板。</p>
+  <div class="wall" id="wall"><p class="load">正在翻全台的時刻表…</p></div>
+  <h2 class="oth" id="oh" hidden>其他上映中的片</h2>
+  <div class="ol" id="ol"></div>
+  <button type="button" class="btn om" id="om" hidden></button>
+</section>
+
+<style>
+.cut{background:var(--band);color:#fff;padding-block:10px 14px;position:relative;z-index:2}
+.top{display:flex;align-items:flex-end;gap:10px 14px}.top p{margin-left:auto;font-weight:500;line-height:44px}
+.days{display:flex;gap:6px;padding-inline:2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.days::-webkit-scrollbar{display:none}.days :focus-visible{outline-offset:-4px}.days:has(button:nth-child(5))~p{display:none}.days:has(button:nth-child(5)) button{padding-inline:13px}.pre{flex:none;margin-left:auto}.top p+.pre{margin-left:0}.days:has(button:nth-child(5))~.pre{margin-left:auto}.days button{flex:none;border:0;border-radius:11px 11px 0 0;background:rgb(0 0 0/.3);color:#fff;font:600 18px/1.2 var(--n);min-height:46px;padding:4px 20px}.days button:hover{background:rgb(0 0 0/.5)}.days button[aria-pressed=true]{background:#000}.days b{font-weight:800;font-size:21px;margin-right:5px}
+.pre{display:flex;gap:7px;padding-bottom:6px}.pre button,.days button{white-space:nowrap}.pre button{min-height:44px;border:2px solid rgb(255 255 255/.75);border-radius:9px;background:none;color:#fff;font-weight:700;padding:2px 15px}.pre button:hover{background:#fff;color:#0b2540}.pre button[aria-pressed=true]{background:var(--mine);border-color:var(--mine);color:#0b2540}
+.strip{background:#000;padding-block:19px;position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;top:6px;height:7px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--band) 5px 14px,transparent 14px 19px)}
+.strip::after{top:auto;bottom:6px}
+.trk{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.frames{display:flex;gap:3px;height:clamp(64px,5.8vw,78px)}
+.frames div{flex:1;border-radius:3px;overflow:hidden;display:flex;align-items:flex-end;gap:1px}
+.frames i{flex:1;min-height:3px;border-radius:1px 1px 0 0;background:radial-gradient(circle,var(--w) 1.1px,transparent 1.5px) 50% 4px/6px 7px var(--h);transition:height .3s}
+.frames i.on{background:radial-gradient(circle,#8a5a00 1.1px,transparent 1.5px) 50% 4px/6px 7px var(--mine)}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(0 0 0/.38) calc(var(--x) - 9%),transparent calc(var(--x) - 3%),transparent calc(var(--x) + 5%),rgb(0 0 0/.38) calc(var(--x) + 14%))}
+.ph{position:absolute;z-index:3;top:-12px;bottom:-12px;left:var(--x);width:6px;margin-left:-3px;border:0;padding:0;border-radius:3px;background:var(--mine);cursor:grab}.ph:active{cursor:grabbing}
+.ph::before{content:"";position:absolute;inset:-6px -21px -44px}
+.ph span{position:absolute;top:calc(100% - 2px);left:50%;translate:-50% 0;background:var(--mine);color:#0b2540;font:800 23px/1 var(--n);padding:6px 11px 7px;border-radius:8px;white-space:nowrap}
+.gone{position:absolute;inset-block:0;left:0;background:repeating-linear-gradient(115deg,rgb(0 0 0/.75) 0 5px,rgb(0 0 0/.5) 5px 10px);pointer-events:none}
+.hrs{position:relative;height:30px;font:600 16px/30px var(--n)}.hrs span{position:absolute;translate:-50% 0}
+.cap{font-size:14px;line-height:1.4;margin-top:4px}
+@media(max-width:900px){.top p{display:none}.top p+.pre{margin-left:auto}}
+@media(max-width:360px){.days button{font-size:16px}.days b{font-size:18px}}
+@media(max-width:700px){.cut{display:flex;flex-direction:column}.cut>.in{width:100%}.top{display:contents}.cut .top .days~.pre{margin-inline:var(--g)}.top .days{padding-inline:var(--g)}.days:not(:has(button:nth-child(4))) button{flex:1;padding-inline:6px}.pre{order:9;padding-block:10px 0}.pre button{flex:1;padding-inline:4px}.frames i:nth-child(2n){display:none}}
+</style>
+
+<div id="film" hidden>
+<section class="cut" aria-label="日期和時間">
+  <div class="in top"><div class="days" id="days" role="group" aria-label="哪一天"></div><p>想幾點看？拉膠卷，或直接選</p><div class="pre" id="pre" role="group" aria-label="快速選時間"></div></div>
+  <div class="strip"><div class="in"><div class="trk" id="main"></div></div></div>
+  <div class="in"><div class="hrs" id="hrs" aria-hidden="true"></div><p class="cap" id="cap2"></p></div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,336px) minmax(0,1fr);grid-template-areas:"loc picks" "map hall";grid-template-rows:auto 1fr;gap:26px 40px;padding-block:clamp(26px,3vw,40px) 100px;align-items:start}
+.res.none{grid-template-areas:"loc hall" "map hall"}
+.loc{grid-area:loc}.mapw{grid-area:map;position:sticky;top:14px}.picks{grid-area:picks}.hall{grid-area:hall}
+.res h2{font-size:clamp(25px,2.5vw,33px)}
+.lt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#chg{display:none;flex:none}.loc h2 mark{background:linear-gradient(transparent 58%,var(--mine) 58%);color:inherit}.loc>p{color:var(--soft);font-size:15px;margin-top:9px;line-height:1.5}
+.loc .geo{margin-top:10px;width:100%}
+.map{position:relative;background:var(--sea);border-radius:12px;overflow:hidden;height:400px;cursor:crosshair;touch-action:manipulation}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map path{vector-effect:non-scaling-stroke;fill:none;stroke-linejoin:round}.map .ld{fill:var(--land)}.map .tl{stroke:light-dark(#d9cfb4,#35597c);stroke-width:1}.map .cl{stroke:light-dark(#8a7f63,#7fa0bf);stroke-width:1.6}.map .bx{stroke:light-dark(#7ba9ba,#46708f);stroke-width:1;stroke-dasharray:4 4}
+.map text{fill:light-dark(#6b6250,#a9c3da);font-family:var(--b);text-anchor:middle;pointer-events:none}
+.mk{position:absolute;translate:-50% -50%;border:0;padding:0;background:var(--red);border-radius:50%;pointer-events:none}
+.mk.a{width:31px;height:29px;border-radius:9px 9px 5px 5px;color:#fff;font:800 17px/1 var(--n);pointer-events:auto;cursor:pointer;box-shadow:0 0 0 2px var(--land);z-index:2}.mk.a::before{content:"";position:absolute;inset:-7px}.mk.a:hover{background:var(--ink);color:var(--bg)}.mk.a{translate:calc(-50% + var(--ox,0px)) calc(-50% + var(--oy,0px));transition:translate .25s}.mk.a.out{background:var(--land);color:var(--red);box-shadow:0 0 0 2px var(--red)}.mk.dot{width:8px;height:8px;box-shadow:0 0 0 1.5px var(--land)}
+.map .le{stroke:var(--red);stroke-width:1.6}
+.you{position:absolute;z-index:3;translate:-50% -100%;background:var(--mine);color:#0b2540;font:400 17px/1 var(--d);padding:6px 9px;border-radius:7px;pointer-events:none;box-shadow:0 0 0 2px #0b2540}.you::after{content:"";position:absolute;left:50%;top:100%;translate:-50% 1px;border:7px solid transparent;border-top-color:#0b2540}
+.map .big{position:absolute;right:8px;top:8px;z-index:4;min-height:44px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700;padding:0 13px}.map .big:hover{background:var(--mine);color:#0b2540}
+.scale{position:absolute;left:12px;bottom:10px;font:600 14px/1.1 var(--n);color:var(--ink);border-bottom:3px solid var(--ink);padding-bottom:3px;pointer-events:none}
+.mapw>p{font-size:14px;color:var(--soft);margin-top:7px;line-height:1.45}
+.picks>p{color:var(--soft);font-size:15px;margin-top:3px}
+.pk{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.tk{flex:1 1 214px;max-width:430px;position:relative;display:grid;grid-template-columns:100px minmax(0,1fr);border:0;padding:0;text-align:left;border-radius:10px;background:var(--tint);overflow:hidden;min-height:118px}
+.tk .sb{background:var(--red);color:#fff;display:grid;align-content:center;justify-items:center;gap:5px;border-right:2px dashed var(--bg)}.tk .sb b{font:800 37px/1 var(--n)}.tk .sb i{font:600 16px/1 var(--n)}
+.tk .tx{padding:11px 14px 12px;line-height:1.38}.tk .tx b{display:block;font:400 21px/1.25 var(--d);margin-bottom:4px}.tk .tx strong{display:block}.tk .tx span{font-size:15px}
+.tk::before,.tk::after{content:"";position:absolute;left:99px;width:18px;height:18px;border-radius:50%;background:var(--bg);translate:-50% 0}.tk::before{top:-10px}.tk::after{bottom:-10px}.tk:hover{box-shadow:0 0 0 3px var(--ink)}
+.hall>p{color:var(--soft);margin-top:3px}.hall .cts+.how{margin-top:20px}.how b{color:var(--ink)}
+.hc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-block:14px 16px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.seg button{border:0;background:none;min-height:42px;padding:0 14px;font-weight:700;white-space:nowrap}.seg button+button{border-left:2px solid var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hc select{appearance:none;min-height:46px;border:2px solid var(--line);border-radius:8px;padding:0 38px 0 13px;font-weight:700;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:right 19px center,right 13px center;background-size:6px 6px;background-repeat:no-repeat}.hc select.set,.hc select:hover{border-color:var(--ink)}
+.scr{height:32px;margin:0 6% 2px;border-top:7px solid var(--ink);border-radius:50%/100% 100% 0 0;text-align:center;font-size:14px;line-height:34px;color:var(--soft)}
+.hs{overflow-x:auto;border-radius:6px;scroll-behavior:smooth;overscroll-behavior-x:contain}
+.rw{display:grid;grid-template-columns:var(--gc);width:max-content;min-width:100%}
+.hh{font:800 19px/1 var(--n);padding:9px 6px;border-left:1px solid var(--line)}.hh.t{background:var(--mine);color:#0b2540}
+.lb{position:sticky;left:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 9px;align-content:center;padding:8px 10px 8px 0;line-height:1.32}
+.lb u{grid-row:1/3;align-self:center;text-decoration:none;font:800 20px/32px var(--n);text-align:center;background:var(--ink);color:var(--bg);border-radius:9px 9px 5px 5px;height:32px}.lb b{font-size:16px}.lb i{color:var(--soft);font-size:15px}
+.rw+.rw .lb,.rw+.rw .ce{border-top:1px solid var(--line)}
+.ce{display:flex;flex-wrap:wrap;gap:5px;align-content:center;padding:7px 6px;border-left:1px solid var(--line)}.ce.t{background:var(--tint)}
+.s{position:relative;width:54px;min-height:46px;border:0;border-radius:12px 12px 6px 6px;background:var(--pale);color:var(--ink);font:800 18px/1 var(--n);padding:7px 0 11px}
+.s::after{content:"";position:absolute;left:7px;right:7px;bottom:4px;height:3px;border-radius:2px;background:currentColor;opacity:.3}
+.s small{display:block;font:800 13px/1.05 var(--n);margin-top:2px;overflow:hidden;white-space:nowrap}.s:hover{box-shadow:0 0 0 3px var(--ink)}
+.s.n{background:var(--red);color:#fff}.s.k{background:var(--mine);color:#0b2540}.s.b{box-shadow:0 0 0 3px var(--mine)}.s.b:hover{box-shadow:0 0 0 3px var(--ink)}
+.fl .lb{animation:fl 1.4s}@keyframes fl{0%,60%{background:var(--mine);color:#0b2540}}
+.lk{border:0;background:none;padding:8px 2px;margin:-8px 0;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px}.more{margin-top:14px}.gap{color:var(--soft);font-size:15px;margin-top:12px;line-height:1.55}
+.cts{display:grid;grid-template-columns:repeat(auto-fill,minmax(97px,1fr));gap:8px;margin-top:13px}.cts button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--line);border-radius:9px;background:none;min-height:46px;padding:2px 9px 2px 10px;font-weight:700}.cts button:hover{border-color:var(--ink);background:var(--tint)}.cts b{font:800 21px/1 var(--n);color:var(--red)}:root .cts button:hover b{color:inherit}
+.nil{max-width:620px;padding-block:6px 20px}.nil .btn{margin:14px 10px 0 0}
+@media(max-width:900px){.res,.res.none{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:26px}.res{grid-template-areas:"loc" "picks" "hall" "map"}.res.none{grid-template-areas:"loc" "map" "hall"}.map{height:330px}.res.none .map{height:min(430px,112vw)}
+.lb{grid-column:1/-1;width:calc(100vw - 2*var(--g));display:flex;align-items:center;gap:9px;padding:11px 0 3px}.lb u{width:30px;height:28px;line-height:28px;flex:none}.lb i{margin-left:auto;white-space:nowrap}.rw+.rw .ce{border-top:0}.ce{padding-block:5px 9px;align-content:flex-start}.hd .lb{display:none}.mapw{position:static}.loc.set:not(.open) :is(.pbox,.geo,#lp){display:none}.loc.set:not(.open) .lt{margin:0}.loc.set:not(.open) #chg{display:inline-flex}}
+@media(max-width:520px){.seg{flex:1 1 100%}.seg button{flex:1;padding-inline:4px}.hc select{flex:1}.pk{gap:11px}.tk{min-height:102px;max-width:none}}
+</style>
+
+<section class="res in" id="res">
+  <div class="loc" id="loc">
+    <div class="lt"><h2 id="lh">你在哪裡？</h2><button type="button" class="btn" id="chg">換地方</button></div>
+    <form class="pbox" id="pf" role="search">
+      <label class="sr" for="p">你在哪裡</label>
+      <input id="p" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="psug" aria-autocomplete="list" placeholder="鄉鎮市區、車站或影城">
+      <button type="submit">就這裡</button>
+      <ul class="sug" id="psug" role="listbox" aria-label="地點" hidden></ul>
+    </form>
+    <button type="button" class="btn geo" id="geo" hidden>用我現在的位置</button>
+    <p id="lp"></p>
+  </div>
+  <div class="mapw"><div class="map" id="map" role="group" aria-label="有演這部片的戲院地圖"></div><p id="mp"></p></div>
+  <div class="picks" id="picks"></div>
+  <div class="hall" id="hall"></div>
+</section>
+</div>
+</main>
+
+<style>
+.nhead{background:var(--band);color:#fff;padding-block:104px 40px}.nhead h1{font-size:clamp(34px,4.4vw,56px)}.nhead p{max-width:36em;margin-top:12px;font-size:17px}
+.nsec{padding-block:clamp(34px,4.4vw,60px) 0}.nsec:last-child{padding-bottom:clamp(40px,5vw,70px)}.nsec h2{font-size:clamp(26px,3vw,38px);margin-bottom:20px}
+.flow{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 18px;align-items:center;padding-block:12px;border-top:1px solid var(--line)}.flow h3{font-size:22px}
+.flow a{color:inherit;text-underline-offset:4px}.flow p{grid-column:2;color:var(--soft);max-width:44em}.flow p b{color:var(--ink);margin-right:.7em}
+.flow ol{display:flex;flex-wrap:wrap;gap:8px 26px;list-style:none;margin:0;padding:0}
+.flow li{position:relative;border:2px solid var(--line);border-radius:8px;padding:8px 13px;line-height:1.35;font-weight:500}
+.flow li+li::before{content:"";position:absolute;right:calc(100% + 9px);top:50%;width:8px;height:8px;border:solid var(--soft);border-width:2px 2px 0 0;rotate:45deg;translate:0 -50%}
+.flow li:last-child{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.flow.us{border-top:3px solid var(--ink);padding-block:18px}.flow.us li:not(:last-child){background:var(--mine);border-color:var(--mine);color:#0b2540;font-weight:700}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}.pair>div{border-top:2px solid var(--ink);padding-block:14px 24px}.pair h3{font-size:22px;margin-bottom:6px}.pair p+p{margin-top:8px;padding-left:14px;border-left:6px solid var(--mine)}
+.pr{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 28px;padding-block:18px;border-top:2px solid var(--ink)}.pr h3{font-size:22px}.pr dl{margin:0}.pr dl div{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:2px 20px;padding-block:7px;border-bottom:1px solid var(--line)}.pr dl div:last-child{border:0}.pr dt{font-weight:700}.pr dd{margin:0}
+.nsec ul{margin:0;padding-left:1.2em;max-width:44em}.nsec li{margin-block:6px}.nsec ul a{color:inherit}
+@media(max-width:760px){.flow p{grid-column:auto}.flow,.pair,.pr,.pr dl div{grid-template-columns:minmax(0,1fr)}.flow ol{gap:8px 24px}}
+footer{background:var(--band);color:#fff;padding-block:28px 34px}footer .in{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline}footer strong{font:400 26px/1 var(--d)}footer p{max-width:46em;font-size:15px}footer a{color:inherit}
+body.dock footer{padding-bottom:110px}
+</style>
+
+<main id="notes" hidden>
+  <header class="nhead"><div class="in"><h1>設計筆記</h1><p>2026/12/23 下午，實際打開四個網站，想著同一件事走一遍：我想看《復聯5》，哪裡有、幾點有？再決定「下一場」要長什麼樣子。</p></div></header>
+  <section class="nsec in">
+    <h2>想看《復聯5》，要走幾步才看得到場次</h2>
+    <div class="flow"><h3><a href="https://www.vscinemas.com.tw/ShowTimes/">威秀影城</a></h3><ol><li>影城，27 選 1</li><li>往下找電影</li><li>再找日期</li><li>開演時間</li></ol><p><b>值得學</b>一次列出一整週。另外有「快搜空位」可以選地區、影片和時段，但收在側邊的小標籤裡，很容易錯過。</p></div>
+    <div class="flow"><h3><a href="https://www.showtimes.com.tw/">秀泰影城</a></h3><ol><li>影城，15 選 1</li><li>日期</li><li>往下找電影</li><li>開演和散場時間</li></ol><p><b>值得學</b>四個網站裡只有它寫散場時間，還會告訴你下一場幾分鐘後開演。</p></div>
+    <div class="flow"><h3><a href="https://www.ambassador.com.tw/">國賓影城</a></h3><ol><li>電影</li><li>日期</li><li>往下找影城</li><li>開演時間</li></ol><p><b>值得學</b>可以從電影開始找，每個時間下面還寫影廳和座位數。但只有自家影城。</p></div>
+    <div class="flow"><h3><a href="https://www.atmovies.com.tw/showtime/">開眼電影網</a></h3><ol><li>電影</li><li>縣市，22 選 1</li><li>一家一家往下看</li><li>開演時間</li></ol><p><b>值得學</b>各家戲院都查得到。但一次只能看一個縣市，也看不出哪家離你近。</p></div>
+    <div class="flow us"><h3>下一場</h3><ol><li>電影</li><li>你在哪裡</li><li>由近到遠的場次</li></ol></div>
+  </section>
+  <section class="nsec in">
+    <h2>看到的問題，和下一場的做法</h2>
+    <div class="pair">
+      <div><h3>打「復聯5」找不到</h3><p>在開眼搜尋「復聯5」，結果是沒有這部片。</p><p>平常的叫法、英文名、「五」和「5」都認得，列表會寫「也叫復聯5」。真的找不到時，列出最像的幾部。</p></div>
+      <div><h3>同一部片拆成好幾筆</h3><p>威秀官網把《復仇者聯盟：末日崛起》按版本拆成至少 6 個標題。開眼的戲院頁又寫成「復仇者聯盟5」。</p><p>一部片只有一頁，IMAX、3D、4DX 是座位上的小字，也能只看某一種版本。</p></div>
+      <div><h3>還沒看到場次，就要先選影城</h3><p>威秀的場次查詢要從 27 家選一家，秀泰要從 15 家選一家。想比較就得一家一家點開。</p><p>先選電影，戲院自動由近到遠排好。A 排就是離你最近的。</p></div>
+      <div><h3>不知道哪一場最適合</h3><p>四個網站的場次頁都沒有把遠近和時間放在一起，要自己比。</p><p>直接推薦最多三場：離你最近、時間最接近、最近的 IMAX 這類特殊版本。現在趕不到的不推薦。</p></div>
+      <div><h3>已經開演的還排在最前面</h3><p>下午 4 點多打開國賓《沙丘：第三部》，第一場還是早上 10:50，樣子跟還沒開演的一樣。</p><p>當天已經開演的自動拿掉，膠卷上過去的時間也會畫上斜線。</p></div>
+      <div><h3>散場時間要自己加</h3><p>威秀、國賓、開眼的場次頁只列開演時間，要自己拿片長去加。</p><p>推薦的票券和每一場的詳細資料都寫好幾點散場。</p></div>
+    </div>
+  </section>
+  <section class="nsec in">
+    <h2>第一版做錯，整個流程倒過來</h2>
+    <div class="pair">
+      <div><h3>第一版：先問你幾點有空</h3><p>選好空檔，再列出看得完的片。出發地點寫死在台南的幾個地方。</p><p>用過才發現方向反了：大家是先想看某一部片，才會去查場次。</p></div>
+      <div><h3>第二版：先找電影，再挑場次</h3><p>第一個畫面只有一個搜尋框。找到片之後，才問你在哪裡、想幾點看。</p><p>位置可以打鄉鎮市區、車站、影城，或直接點地圖，全台灣的人都能用。</p></div>
+    </div>
+  </section>
+  <section class="nsec in">
+    <h2>課堂的 UI 原則用在哪裡</h2>
+    <div class="pr"><h3>W7、W8<br>通用設計原則</h3><dl>
+      <div><dt>Fitts 定律：常用操作要容易按到</dt><dd>每個場次都做成 54×46px 以上的座位。膠卷整條都能按，不用剛好按中黃色把手。</dd></div>
+      <div><dt>Hick 定律：選項越多，決策越慢</dt><dd>《復仇者聯盟》在 2026/12/23 一天，全台就有 1,800 多場。先推薦最多三場，場次圖也先排 8 家，要看再往後。</dd></div>
+      <div><dt>Jakob 定律：使用者帶著既有經驗而來</dt><dd>大家都在訂票時選過位子，所以選場次也長成那樣：上面是銀幕，前後是排，左右挑位置。</dd></div></dl></div>
+    <div class="pr"><h3>W7<br>易用性與可達性</h3><dl>
+      <div><dt>明確顯示系統狀態</dt><dd>戲院看板會換成你找的片，招牌寫最近的戲院幾公里、幾點開演。場次下面寫著更新時間，還沒公布的戲院也會註明。</dd></div>
+      <div><dt>提供使用者控制權和自由度</dt><dd>電影、日期、時間、位置隨時都能換，不用從頭來。留著的場次全部拿掉後可以復原。</dd></div>
+      <div><dt>一致性和標準化</dt><dd>黃色是你選的，紅色是場次。地圖上的字母和場次圖的排數是同一家戲院。</dd></div>
+      <div><dt>錯誤預防</dt><dd>已經開演的場次不會出現。沒有場次時，直接給另一天或別部片的按鈕。</dd></div>
+      <div><dt>讓使用者去認知而非記住系統</dt><dd>打一個字就開始列片名，不用記得全名。想比較的場次先「留著」，再並排看。</dd></div>
+      <div><dt>可達性：讓更多人能讀懂與操作</dt><dd>搜尋、膠卷和場次圖都能用鍵盤操作。報讀軟體會念出每一場的戲院、版本和散場時間。</dd></div></dl></div>
+    <div class="pr"><h3>W7<br>畫面與資訊架構</h3><dl>
+      <div><dt>視覺層級</dt><dd>推薦的票券上，最大的字是開演時間，再來是推薦理由和戲院，距離和版本最小。</dd></div>
+      <div><dt>對比</dt><dd>接近你要的時間是深紅底白字，其他時間是淡紅，一眼就分開。</dd></div>
+      <div><dt>留白</dt><dd>場次圖上空著的格子，就是那個時間沒有場次。空白本身也是資訊。</dd></div>
+      <div><dt>現在在哪裡、可以做什麼、下一步怎麼做、做完發生什麼</dt><dd>上面是你找的片，往下依序選時間、位置、場次。點開一場就能到官網訂票或複製訊息，按完會有提示。</dd></div></dl></div>
+    <div class="pr"><h3>W11<br>評析 UI 的三維度</h3><dl>
+      <div><dt>資訊層級</dt><dd>打開第一眼只有一個問題和一個搜尋框。</dd></div>
+      <div><dt>互動與手感</dt><dd>一拉膠卷，天色、燈光和場次圖跟著變。點一下地圖，戲院馬上重新排隊。</dd></div>
+      <div><dt>主題氛圍</dt><dd>老戲院、手繪看板、膠卷、票根和紅色座椅，都是電影院裡的東西。</dd></div></dl></div>
+  </section>
+  <section class="nsec in">
+    <h2>資料怎麼來，哪些還沒做</h2>
+    <ul>
+      <li>場次每天清晨和晚上自動更新，週三晚上多更新一次。一支小程式會去<a href="https://www.atmovies.com.tw/showtime/">開眼電影網</a>讀全台戲院公開的時刻表，整理好再放上來，過程都在 <a href="https://github.com/obrynpinhan/next-show/actions">GitHub</a> 上看得到。</li>
+      <li>威秀寫明，下週的場次每週三中午到傍晚才公布，其他影城更晚的也有。所以越後面的日期戲院越少，頁面上會註明還有哪幾家沒公布。</li>
+      <li>更新時如果讀不到，或場次突然少很多，就先保留上一次的資料，不會整頁空白。</li>
+      <li>分級只寫在威秀、國賓、秀泰官網查得到的，其他留空。</li>
+      <li>散場時間是開演加片長，不含廣告和預告，實際會再晚一些。</li>
+      <li>距離是地圖上的直線，不是實際路程。鄉鎮市區界線來自<a href="https://data.gov.tw/dataset/7441">內政部開放資料</a>，由 <a href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a> 整理。</li>
+      <li>你的位置只記在自己的瀏覽器裡，不會傳出去。</li>
+      <li>還沒做到：剩餘座位、票價、實際路程。</li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="in"><strong>下一場</strong><p>課堂作業，不是訂票網站。場次每天自動整理自<a href="https://www.atmovies.com.tw/showtime/">開眼電影網</a>的公開時刻表，版權屬於原網站，訂票前請以戲院公告為準。</p></div></footer>
+
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 32px);border-radius:14px;overflow:auto}
+dialog::backdrop{background:rgb(4 14 28/.72)}
+.dh{background:var(--red);color:#fff;padding:20px 22px 18px;position:relative}.dh h2{font-size:clamp(25px,5vw,33px);padding-right:52px}.dh p{margin-top:6px;font-weight:500}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgb(0 0 0/.22);color:#fff;font:400 32px/40px var(--b);padding:0 0 4px}.dh :focus-visible{outline-color:#fff}
+.big2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding:20px 22px 0}.big2 b{font:800 58px/1 var(--n)}.big2 span{font-size:17px}
+.dl{margin:0;padding:14px 22px 6px}.dl div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}.dl dt{color:var(--soft)}.dl dd{margin:0}.dl a{color:inherit}
+.same{padding:10px 22px 4px}.same h3{font-size:20px;margin-bottom:9px}.same div{display:flex;flex-wrap:wrap;gap:6px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 22px}
+.acts textarea{width:100%;min-height:130px;font:15px/1.5 var(--b);border:2px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+.cmp{padding:12px 22px 0}.cmp article{padding-block:13px;border-bottom:1px solid var(--line)}.cmp h3{font-size:21px}.cmp .l{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-top:5px}.cmp .l b{font:800 31px/1 var(--n)}
+.cmp .f{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:4px}.cmp .f span{background:var(--tint);border-radius:5px;padding:1px 9px;font-weight:700;font-size:14px}.cmp .f button{min-height:44px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:4px}.cmp .f button:first-of-type{margin-left:auto}
+.tag{display:inline-block;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1.35 var(--b);padding:0 5px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.dockbar{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg)}.dockbar .in{display:flex;align-items:center;gap:12px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+.dockbar p{font:400 21px/1.2 var(--d);margin-right:auto}.dockbar .btn{border-color:var(--bg);color:var(--bg)}.dockbar .btn.main{background:var(--mine);border-color:var(--mine);color:#0b2540}.dockbar .btn:not(.main):hover{background:var(--bg);color:var(--ink)}.dockbar :focus-visible{outline-color:var(--mine)}
+.toast{position:fixed;z-index:9;left:50%;translate:-50% 0;bottom:84px;background:var(--mine);color:#0b2540;font-weight:700;border-radius:10px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);min-height:48px;box-shadow:0 4px 18px rgb(4 14 28/.3)}.toast button{border:2px solid #0b2540;border-radius:7px;background:none;font-weight:700;min-height:44px;padding:0 12px;color:#0b2540}.toast:not(:has(button)){padding-right:18px}
+</style>
+<dialog id="dlg" aria-labelledby="dT"></dialog>
+<div class="dockbar" id="dock" hidden><div class="in"><p id="dockT"></p><button type="button" class="btn" id="clr">全部拿掉</button><button type="button" class="btn main" id="cmp">比一比</button></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
